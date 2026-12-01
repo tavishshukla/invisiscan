@@ -15,6 +15,7 @@ class Rule:
     severity: str
     explanation: str
     pattern: re.Pattern[str]
+    secret_group: str | int = 0
 
 
 @dataclass(frozen=True)
@@ -39,15 +40,23 @@ RULES: tuple[Rule, ...] = (
     Rule("github_token", "Possible GitHub token", "credential", "HIGH",
          "This resembles a GitHub access-token format.",
          re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b")),
+    Rule("gitlab_token", "Possible GitLab token", "credential", "HIGH",
+         "This resembles a GitLab personal access-token format.",
+         re.compile(r"\bglpat-[A-Za-z0-9_-]{20,}\b")),
     Rule("aws_access_key", "Possible AWS access-key ID", "credential", "HIGH",
          "This resembles an AWS access-key identifier.",
          re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
     Rule("openai_style_key", "Possible AI-service API key", "credential", "HIGH",
          "This resembles an API-key format used by an AI service.",
          re.compile(r"\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\b")),
+    Rule("bearer_token", "Possible bearer token", "credential", "HIGH",
+         "Bearer tokens grant access to whoever possesses them.",
+         re.compile(r"(?i)\bBearer\s+(?P<secret>[A-Za-z0-9._~+/=-]{12,})"),
+         secret_group="secret"),
     Rule("credential_assignment", "Credential-like assignment", "credential", "HIGH",
          "This looks like a value assigned to a password, token, secret, or API-key field.",
-         re.compile(r"""(?i)\b(?:api[_-]?key|access[_-]?token|secret|password|passwd|client[_-]?secret)\b\s*[:=]\s*["']?[A-Za-z0-9_./+=-]{8,}["']?""")),
+         re.compile(r"""(?i)\b(?:api[_-]?key|access[_-]?token|secret|password|passwd|client[_-]?secret)\b\s*[:=]\s*["']?(?P<secret>[A-Za-z0-9_./+=-]{8,})["']?"""),
+         secret_group="secret"),
     Rule("email_address", "Email address", "personal information", "MEDIUM",
          "Email addresses can identify a person or an account.",
          re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.IGNORECASE)),
@@ -90,10 +99,11 @@ def scan_text(text: str) -> list[Finding]:
     findings: list[Finding] = []
     for rule in RULES:
         for match in rule.pattern.finditer(text):
+            start, end = match.span(rule.secret_group)
             findings.append(Finding(
                 rule_id=rule.rule_id, title=rule.title, category=rule.category,
                 severity=rule.severity, explanation=rule.explanation,
-                start=match.start(), end=match.end(),
-                masked_preview=_masked(match.group(0)),
+                start=start, end=end,
+                masked_preview=_masked(match.group(rule.secret_group)),
             ))
     return _merge_overlaps(findings)
