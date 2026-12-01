@@ -143,10 +143,11 @@ py -m unittest discover -s tests -v
 - [Architecture](docs/architecture.md)
 - [Detection engine](docs/detection-engine.md)
 - [Threat model](docs/threat-model.md)
-- [Integration proposal](docs/integration-proposal.md)
+- [Integration notes](docs/integration-proposal.md)
 - [Article 1: Why local-first prompt privacy?](articles/001-why-local-first-prompt-privacy.md)
 - [Article 2: Inside PromptFence](articles/002-inside-the-detection-engine.md)
 - [Article 3: Two places secrets leak](articles/003-two-boundaries-one-privacy-toolkit.md)
+- [Article 4: Why the SecretShield adapter uses a subprocess](articles/004-why-the-secretshield-adapter-uses-a-subprocess.md)
 - [External publication pack](publishing/external-publication-pack.md) — platform-specific titles, tags, and submission notes.
 - [Project announcement](docs/launch-announcement.md)
 
