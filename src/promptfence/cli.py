@@ -34,6 +34,20 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+
+    source_path = None if args.source == "-" else Path(args.source)
+    destination = Path(args.redact_to) if args.redact_to else None
+    if source_path is not None and destination is not None:
+        try:
+            if source_path.resolve() == destination.resolve():
+                print("PromptFence: redacted output must not overwrite the source file.",
+                      file=sys.stderr)
+                return 2
+        except OSError as error:
+            print(f"PromptFence: could not compare input/output paths: {error}",
+                  file=sys.stderr)
+            return 2
+
     try:
         original = _read_input(args.source)
     except (OSError, UnicodeError) as error:
@@ -43,8 +57,7 @@ def main(argv: list[str] | None = None) -> int:
     findings = scan_text(original)
     print(format_json_report(findings) if args.json else format_text_report(findings))
 
-    if args.redact_to:
-        destination = Path(args.redact_to)
+    if destination is not None:
         try:
             destination.write_text(redact_text(original, findings), encoding="utf-8")
         except OSError as error:
