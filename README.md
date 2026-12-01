@@ -1,6 +1,6 @@
 # PromptFence
 
-**A local-first, rule-based privacy scanner for text before it is shared with an AI service.**
+**A local-first privacy scanner for text before it is shared with AI tools.**
 
 PromptFence inspects text supplied by the user, identifies patterns that may represent credentials or personal information, and can write a separate redacted copy. It is a transparent pre-sharing check, not a network firewall or automatic browser monitor.
 
@@ -20,16 +20,49 @@ A typical workflow:
 
 PromptFence does not decide whether an AI provider is trustworthy. It helps catch common accidental disclosures before sharing.
 
+## Detection engines
+
+PromptFence has two selectable modes:
+
+- **PromptFence engine (default):** the built-in rules detect common credential formats, email addresses, and likely Indian mobile numbers. It has no third-party runtime dependencies.
+- **Combined engine (optional):** runs the built-in PromptFence rules plus the detection engine from [SecretShield](https://github.com/Sam3360/secretshield), which adds broader provider-specific patterns and a high-entropy heuristic.
+
+The SecretShield integration is an optional adapter, not a fork or a merge into Samarth Chugh's repository. SecretShield is installed from its published Python package under its MIT license. Its detector runs in a short-lived child process because importing SecretShield automatically installs stdout/stderr/logging protection in the importing process. Process isolation prevents those global hooks from changing PromptFence's own terminal or logging behavior.
+
+The child process receives the text through standard input and returns only match offsets and rule kinds. Raw matched values are not included in its JSON response. The actual redacted output is still created by PromptFence.
+
+Install the optional backend:
+
+```powershell
+py -m pip install -e ".[secretshield]"
+```
+
+Run the combined scan:
+
+```powershell
+py -m promptfence scan examples/sample_prompt.txt --engine combined
+py -m promptfence scan examples/sample_prompt.txt --engine combined --redact-to redacted.txt
+```
+
+The default remains PromptFence-only:
+
+```powershell
+py -m promptfence scan examples/sample_prompt.txt
+```
+
+SecretShield project: [github.com/Sam3360/secretshield](https://github.com/Sam3360/secretshield). This integration uses its detector as an optional backend; it does not import its runtime protection into the PromptFence process or claim that the two projects have been officially merged.
+
 ## Current capabilities
 
 - Local scanning of UTF-8 files and standard input.
 - Pattern rules for private-key headers, GitHub and GitLab token shapes, AWS access-key IDs, AI-service-style keys, bearer tokens, credential assignments, email addresses, and likely Indian mobile numbers.
+- Optional combined detection using SecretShield's known-format and entropy-based rules.
 - Structured findings with rule IDs, categories, severity, explanations, character offsets, and masked previews.
 - Overlap merging and right-to-left redaction.
 - Protection against accidentally overwriting the input file with redacted output.
 - Human-readable and JSON reports.
 - Unit tests and a GitHub Actions workflow.
-- No third-party runtime dependencies and no network calls in the scanner.
+- No network calls when scanning. In combined mode, the optional detector runs locally in a child process.
 
 ## Architecture
 
@@ -37,24 +70,27 @@ PromptFence does not decide whether an AI provider is trustworthy. It helps catc
 UTF-8 file / stdin
        |
        v
-   CLI input
+   PromptFence CLI
        |
-       v
-  Rule registry -----> regex rules + metadata
-       |
-       v
-  Detection engine
-       |
-       +----> Finding records
-       |          |
-       v          v
-  Text / JSON   Redaction engine
-  report             |
-                     v
-              separate output file
+       +----------------------+
+       |                      |
+       v                      v
+ PromptFence rules      optional SecretShield
+       |                isolated child process
+       |                      |
+       +----------+-----------+
+                  |
+                  v
+          structured findings
+                  |
+          overlap resolution
+                  |
+           redaction engine
+                  |
+          separate output file
 ```
 
-The detector returns structured findings rather than printing directly. This keeps detection independent from the CLI and makes the engine easier to test or reuse.
+The detector returns structured findings rather than printing directly. The CLI and redaction engine remain independent of the detection backend.
 
 See [architecture](docs/architecture.md), [detection engine](docs/detection-engine.md), and [threat model](docs/threat-model.md).
 
@@ -93,10 +129,12 @@ py -m unittest discover -s tests -v
 
 ## Security boundaries
 
-- Regex matching can miss unknown formats and can flag harmless strings.
+- Regex and entropy matching can miss unknown formats and can flag harmless strings.
 - A clean scan means only that no configured pattern matched.
 - PromptFence does not intercept browser traffic, monitor applications, or automatically inspect clipboard changes.
 - It does not upload content, call external reputation services, or submit prompts to AI providers.
+- Combined mode starts a local Python child process and passes the supplied text over stdin; it makes no network request.
+- The optional SecretShield package automatically enables runtime stream/logging protection when imported. PromptFence isolates that import in a child process and disables those hooks before scanning.
 - Redaction can alter meaning. Always inspect the generated copy before sharing.
 - The original input remains unchanged; the CLI rejects using the same resolved path for input and redacted output.
 
@@ -105,7 +143,7 @@ py -m unittest discover -s tests -v
 - [Architecture](docs/architecture.md)
 - [Detection engine](docs/detection-engine.md)
 - [Threat model](docs/threat-model.md)
-- [Integration proposal](docs/integration-proposal.md) — proposed shared-core approach; no external project has been merged.
+- [Integration proposal](docs/integration-proposal.md)
 - [Article 1: Why local-first prompt privacy?](articles/001-why-local-first-prompt-privacy.md)
 - [Article 2: Inside PromptFence](articles/002-inside-the-detection-engine.md)
 - [Article 3: Two places secrets leak](articles/003-two-boundaries-one-privacy-toolkit.md)

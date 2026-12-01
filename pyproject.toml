@@ -9,6 +9,9 @@ description = "Local-first privacy scanning for text shared with AI tools"
 requires-python = ">=3.10"
 dependencies = []
 
+[project.optional-dependencies]
+secretshield = ["secretshield>=0.13.2,<0.14"]
+
 [tool.setuptools]
 package-dir = {"" = "src"}
 
