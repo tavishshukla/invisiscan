@@ -60,7 +60,7 @@ class DetectorTests(unittest.TestCase):
         self.assertIn("[REDACTED:", result)
 
     def test_redacts_multiple_matches_without_offset_drift(self):
-        text = "first=aVeryLongSecret123 then=bVeryLongSecret456"
+        text = "api_key=aVeryLongSecret123 then password=bVeryLongSecret456"
         result = redact_text(text, scan_text(text))
         self.assertEqual(result.count("[REDACTED:CREDENTIAL]"), 2)
         self.assertNotIn("aVeryLongSecret123", result)
