@@ -1,6 +1,6 @@
 # Why build a local-first prompt privacy checker?
 
-*Technical article draft — review before publication.*
+*Published in the PromptFence project documentation.*
 
 AI assistants are useful partly because users can provide context: source code, stack traces, configuration files, and logs. That context can also contain information that was never meant to be shared, such as API keys, passwords, email addresses, or phone numbers.
 
@@ -12,4 +12,13 @@ The local-first property is also specific: the current scanner makes no network 
 
 The engineering challenge is not making a polished warning screen. It is building rules that are testable, keeping raw matches out of reports, preserving correct offsets during redaction, documenting false positives, and making the tool's limits clear.
 
-This article should be published only after the implementation and examples have been reviewed.
+## Design references
+
+- [GitHub's custom-pattern reference](https://docs.github.com/en/code-security/reference/secret-security/custom-patterns) describes how secret patterns use surrounding context and explicit test strings.
+- [Yelp's detect-secrets](https://github.com/Yelp/detect-secrets) documents a plugin-and-filter approach to balancing detection coverage and false positives.
+
+These projects are useful references, not dependencies. PromptFence is a small educational prototype and does not claim equivalent coverage.
+
+## Try it
+
+See the [README](../README.md) for installation and example commands. The [threat model](../docs/threat-model.md) describes what the current prototype does and does not protect against.
