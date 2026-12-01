@@ -28,6 +28,12 @@ def build_parser() -> argparse.ArgumentParser:
     scan_parser.add_argument("--json", action="store_true", help="print a JSON report")
     scan_parser.add_argument("--redact-to", metavar="PATH",
                              help="write a redacted copy to this separate file")
+    scan_parser.add_argument(
+        "--engine",
+        choices=("promptfence", "combined"),
+        default="promptfence",
+        help="use PromptFence rules alone or combine them with the optional SecretShield engine",
+    )
     return parser
 
 
@@ -54,7 +60,20 @@ def main(argv: list[str] | None = None) -> int:
         print(f"PromptFence: could not read input: {error}", file=sys.stderr)
         return 2
 
-    findings = scan_text(original)
+    if args.engine == "combined":
+        from .secretshield_adapter import (
+            SecretShieldBackendError,
+            SecretShieldUnavailable,
+            scan_combined,
+        )
+        try:
+            findings = scan_combined(original)
+        except (SecretShieldUnavailable, SecretShieldBackendError) as error:
+            print(f"PromptFence: {error}", file=sys.stderr)
+            return 2
+    else:
+        findings = scan_text(original)
+
     print(format_json_report(findings) if args.json else format_text_report(findings))
 
     if destination is not None:
