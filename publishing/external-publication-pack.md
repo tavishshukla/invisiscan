@@ -1,37 +1,48 @@
 # External publication pack
 
-The canonical article draft is [Two places secrets leak: your codebase and your AI prompts](../articles/003-two-boundaries-one-privacy-toolkit.md).
+## Primary article
+
+Use [Why I isolated a security scanner in a subprocess instead of importing it directly](../articles/004-why-the-secretshield-adapter-uses-a-subprocess.md) as the technical article. It describes a real integration decision in PromptFence and explains the process-isolation trade-off.
+
+A second, broader article is available: [Two places secrets leak: your codebase and your AI prompts](../articles/003-two-boundaries-one-privacy-toolkit.md).
 
 ## DEV Community
-- Suggested title: Two Places Secrets Leak: Your Codebase and Your AI Prompts
-- Suggested tags: security, python, ai, opensource
-- Keep the opening focused on a developer's everyday workflow.
-- Invite readers to review the scope and limitations rather than claiming complete protection.
+
+- Suggested title: Why I Used a Subprocess to Integrate Two Python Security Tools
+- Suggested tags: python, security, opensource, devtools
+- Opening angle: importing a package can change process-wide behavior; show the real integration problem before describing the solution.
+- Include the architecture diagram and the limitations section.
 
 ## Hashnode
-- Suggested title: The Two Security Boundaries Every AI-Using Developer Should Understand
-- Suggested tags: Security, AI, Developer Tools, Open Source
-- Suggested excerpt: Repository scanners protect source-control workflows. Prompt scanning protects a different boundary: the text developers share with AI tools.
-- Use the canonical article URL after selecting the long-term home for the article.
+
+- Suggested title: Isolating Python Package Side Effects with a Subprocess
+- Suggested tags: Python, Security, Open Source, Developer Tools
+- Suggested excerpt: PromptFence needed SecretShield's detector, but importing SecretShield also enables runtime output protection. A small child-process interface kept those side effects out of the parent application.
+- Keep the source article as the canonical version and link back to the GitHub project.
 
 ## Medium
-- Suggested title: Your Secret Scanner Cannot See What You Paste Into an AI Chat
-- Suggested topics: Cybersecurity, Artificial Intelligence, Software Engineering
-- Use a short personal/project introduction and keep the limitations section intact.
-- When cross-posting, use the platform's canonical-link/import option where available.
+
+- Suggested title: When a Python Import Changes More Than You Expected
+- Suggested topics: Software Engineering, Python, Cybersecurity
+- Use the first-person engineering story, then explain the process boundary and trade-offs.
+- Preserve the warning that pattern and entropy detection are heuristic.
 
 ## HackerNoon
-- Suggested title: Why AI Prompt Privacy Needs Its Own Security Boundary
-- Suggested angle: an engineering argument supported by a concrete architecture and test strategy.
-- Keep claims conservative and explain what PromptFence does today versus what the proposed integration would require.
+
+- Suggested title: Why I Used Process Isolation to Combine Two Python Security Tools
+- Suggested angle: a concrete integration case study covering global side effects, JSON process boundaries, offset validation, and test strategy.
+- Keep the distinction between implemented behavior and future work clear.
 - Submit for editorial review; acceptance and publication are controlled by the platform.
 
+## Publication status
+
+The articles and platform-specific drafts are committed to GitHub. They have **not** been submitted or published on DEV, Hashnode, Medium, or HackerNoon. Those platforms require posting through an account controlled by the author, and no publishing account is connected here.
+
 ## Publishing checklist
-- Publish from an account you control and use an age-appropriate profile.
+
+- Use an age-appropriate public profile and follow each platform's account rules.
 - Do not include a school name, personal phone number, home address, or private email.
 - Keep the public project contact route separate from personal contact details.
-- Do not claim the proposed repository integration already exists.
-- Do not claim the test suite passed unless the current commit has actually been tested.
-- Add the live article URL back to the repository only after it is published.
-
-This pack contains drafts and submission notes. It does not mean the article has been submitted or published on any external platform.
+- Describe the integration accurately: PromptFence optionally uses SecretShield's detector; the two repositories have not been merged and this is not an official joint project.
+- Add external article URLs to this file only after publication.
+- Do not claim that a platform accepted or published a submission until its page is live.
