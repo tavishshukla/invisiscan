@@ -1,38 +1,41 @@
 # External publication pack
 
-## Primary article
+The project has two technical article tracks. Article 004 is the integration case study; article 005 covers safe reporting and export formats.
 
-Use [Why I isolated a security scanner in a subprocess instead of importing it directly](../articles/004-why-the-secretshield-adapter-uses-a-subprocess.md) as the technical article. It describes a real integration decision in PromptFence and explains the process-isolation trade-off.
+## Primary integration article
 
-A second, broader article is available: [Two places secrets leak: your codebase and your AI prompts](../articles/003-two-boundaries-one-privacy-toolkit.md).
+Use [Why I isolated a security scanner in a subprocess instead of importing it directly](../articles/004-why-the-secretshield-adapter-uses-a-subprocess.md) as the integration article. It describes the SecretShield process-boundary decision and its trade-offs.
+
+## Reporting and SARIF article
+
+Use [Designing privacy-preserving reports for a secret scanner](../articles/005-designing-privacy-preserving-scanner-reports.md) as the reporting article. It discusses masked previews, source locations, SARIF export, incomplete-scan exit codes, and the limits of span-based redaction. The article does not claim that SARIF has been uploaded to GitHub Code Scanning.
 
 ## DEV Community
 
-- Suggested title: Why I Used a Subprocess to Integrate Two Python Security Tools
+- Suggested title: Designing Privacy-Preserving Reports for a Secret Scanner
 - Suggested tags: python, security, opensource, devtools
-- Opening angle: importing a package can change process-wide behavior; show the real integration problem before describing the solution.
-- Include the architecture diagram and the limitations section.
+- Opening angle: a scanner can discover a secret and then leak it again by printing the full match; explain how report fields can be useful without reproducing it.
+- Include a synthetic terminal example and explain the SARIF/export boundary.
 
 ## Hashnode
 
-- Suggested title: Isolating Python Package Side Effects with a Subprocess
+- Suggested title: Masked Findings, Source Locations, and SARIF: Building Safer Scanner Reports
 - Suggested tags: Python, Security, Open Source, Developer Tools
-- Suggested excerpt: PromptFence needed SecretShield's detector, but importing SecretShield also enables runtime output protection. A small child-process interface kept those side effects out of the parent application.
-- Keep the source article as the canonical version and link back to the GitHub project.
+- Suggested excerpt: PromptFence separates detection from reporting and redaction. Its text, JSON, and SARIF outputs carry a masked preview and remediation context rather than the complete matched value.
+- Link the CLI reference and threat model.
 
 ## Medium
 
-- Suggested title: When a Python Import Changes More Than You Expected
+- Suggested title: A Security Scanner Should Not Repeat the Secret It Found
 - Suggested topics: Software Engineering, Python, Cybersecurity
-- Use the first-person engineering story, then explain the process boundary and trade-offs.
-- Preserve the warning that pattern and entropy detection are heuristic.
+- Use the reporting article as a narrative about output design, then explain why SARIF is an export format rather than an automatic upload integration.
+- Keep the limitations and false-positive warning visible.
 
 ## HackerNoon
 
-- Suggested title: Why I Used Process Isolation to Combine Two Python Security Tools
-- Suggested angle: a concrete integration case study covering global side effects, JSON process boundaries, offset validation, and test strategy.
-- Keep the distinction between implemented behavior and future work clear.
-- Submit for editorial review; acceptance and publication are controlled by the platform.
+- Suggested title: How to Design Useful Secret-Scanner Reports Without Leaking the Secret
+- Suggested angle: a practical engineering case study covering finding metadata, character offsets, overlap handling, redaction, and incomplete-scan exit codes.
+- Do not claim formal SARIF validator results or automated GitHub Code Scanning upload.
 
 ## Publication status
 

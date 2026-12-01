@@ -2,42 +2,50 @@
 
 ## Security objective
 
-Reduce accidental disclosure of common secrets and personal identifiers when a user manually prepares text for an external AI service.
+Reduce accidental disclosure of recognisable credentials and some personal identifiers when a user manually prepares text for an external AI service.
 
 ## Assets
 
-- API keys, access tokens, passwords, and private-key material.
+- API keys, access tokens, passwords, database credentials, and private-key material.
 - Personal identifiers such as email addresses and phone numbers.
-- The user's original input and the redacted output.
+- Network identifiers present in logs.
+- The original input and any redacted copy.
 
 ## Trust boundaries
 
-The current trust boundary is the local process. Input is read from a local UTF-8 file or standard input. Detection and redaction run in-process. No content is transmitted to a remote service by PromptFence.
+The scanner operates locally. It reads user-selected UTF-8 files or standard input. It does not transmit scanned content, call remote classification services, or use telemetry. Combined mode starts a local child Python process for the optional SecretShield detector.
+
+The child process is not a sandbox. It runs with the same operating-system permissions as the PromptFence process.
 
 ## In scope
 
-- Recognizing a limited set of common credential and identifier patterns.
-- Displaying masked previews and explanations.
-- Producing a separate redacted copy on explicit request.
+- Recognising a limited set of common credential and personal-information formats.
+- Showing masked previews, explanations, source locations, and remediation guidance.
+- Writing a separate redacted copy when explicitly requested.
+- Bounded file/directory scanning and a value-free child-process response format.
 
 ## Out of scope
 
 - Network interception, browser extensions, or automatic clipboard monitoring.
-- Detecting every form of personal or confidential information.
+- Detecting every kind of personal or confidential information.
 - Verifying whether a credential is valid, active, or compromised.
-- Judging the privacy policy of an AI provider.
-- Protecting text after it has been shared.
+- Judging the privacy policy or security of an AI provider.
+- Protecting data after a user shares it.
+- Parsing and validating all programming-language or structured-document formats.
 
 ## Threats and mitigations
 
-| Threat | Current mitigation | Remaining risk |
+| Threat | Mitigation | Remaining risk |
 | --- | --- | --- |
-| User pastes a recognizable token into a prompt | Pattern rules flag known formats | Unknown formats can pass |
-| Report accidentally displays the full match | Masked previews are used | Other output paths must preserve this invariant |
-| Redaction shifts later offsets | Apply replacements right-to-left | Overlap logic needs continued testing |
-| User mistakes a clean scan for proof | Report includes a limitation notice | User may still over-trust the result |
-| User overwrites source data | CLI writes to an explicit separate path | User can still choose the same path |
+| Recognisable token is pasted into a prompt | Fixed patterns and optional SecretShield detector | Unknown formats and unusual encodings may pass |
+| Report displays a complete matched value | Reports use masked previews and do not serialize raw matches | Future output paths must preserve this invariant |
+| Redaction shifts offsets | Findings are merged and replacements run right-to-left | Syntax may be altered; structured output is not parsed |
+| Source file is overwritten | Separate output, exclusive create by default, explicit overwrite option | User can intentionally replace an unrelated destination |
+| Directory contains a symlink or binary file | Symlinks are skipped; binary markers and UTF-8 decoding are checked | File-system changes can still occur during scanning |
+| Large input consumes excessive resources | Per-file and directory file-count limits; optional child timeout | Regex matching and child output still require ongoing review |
+| Optional package changes process-global streams | SecretShield runs in a child interpreter | The child is not sandboxed and shares user permissions |
+| User mistakes a clean result for proof | Reports carry an explicit disclaimer and errors use non-zero exit codes | User may still over-trust a heuristic result |
 
 ## Safe-use statement
 
-PromptFence is a review aid, not a data-loss-prevention guarantee. Users must inspect the findings and redacted output. A clean result must never be interpreted as proof that a prompt contains no sensitive information.
+PromptFence is a review aid, not a data-loss-prevention guarantee. A clean result means only that the selected rules did not match. Review findings and redacted files manually, use least-privilege credentials, and rotate a credential if it may already have been exposed.

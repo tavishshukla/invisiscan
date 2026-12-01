@@ -1,0 +1,20 @@
+{
+  "engine": "promptfence",
+  "file_types": [".txt", ".log", ".json", ".yaml", ".yml", ".env", ".py", ".js", ".ts", ".md"],
+  "rules": {
+    "ipv4_address": {"enabled": true, "severity": "LOW"},
+    "email_address": {"enabled": true}
+  },
+  "allowlist": {
+    "exact_values": ["SAFE-DEMO-PLACEHOLDER"]
+  },
+  "custom_literals": [{
+    "id": "custom_internal_ticket",
+    "title": "Internal ticket marker",
+    "category": "internal data",
+    "severity": "MEDIUM",
+    "explanation": "This literal is configured by the local project owner.",
+    "value": "INTERNAL-ONLY-TICKET-REF",
+    "remediation": "Replace the internal reference with a fictional example."
+  }]
+}

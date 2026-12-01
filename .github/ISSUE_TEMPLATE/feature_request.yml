@@ -1,0 +1,29 @@
+name: Feature request
+description: Suggest a focused improvement to PromptFence
+title: "[feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: "Please describe the user problem, not only a preferred implementation. Never include credentials or private data."
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What workflow is currently difficult or unsupported?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe a concrete outcome and any trade-offs.
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Security and compatibility considerations
+      description: Mention local-first, privacy, performance, or platform constraints if relevant.
+    validations:
+      required: false

@@ -6,14 +6,44 @@ build-backend = "setuptools.build_meta"
 name = "promptfence"
 version = "0.1.0"
 description = "Local-first privacy scanning for text shared with AI tools"
+readme = "README.md"
 requires-python = ">=3.10"
-dependencies = []
+license = { file = "LICENSE" }
+keywords = ["privacy", "security", "secret-scanning", "ai", "developer-tools"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Security",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+]
 
 [project.optional-dependencies]
 secretshield = ["secretshield>=0.13.2,<0.14"]
+dev = ["ruff>=0.6,<1"]
+
+[project.scripts]
+promptfence = "promptfence.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/tavishshukla/promptfence"
+Repository = "https://github.com/tavishshukla/promptfence"
+Issues = "https://github.com/tavishshukla/promptfence/issues"
+Changelog = "https://github.com/tavishshukla/promptfence/blob/main/CHANGELOG.md"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
