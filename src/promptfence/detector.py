@@ -75,7 +75,8 @@ def _masked(value: str) -> str:
     return value[:3] + "•" * min(24, max(4, len(value) - 3))
 
 
-def _merge_overlaps(findings: Iterable[Finding]) -> list[Finding]:
+def merge_findings(findings: Iterable[Finding]) -> list[Finding]:
+    """Merge overlapping findings into deterministic, non-duplicated spans."""
     ordered = sorted(findings, key=lambda item: (item.start, -(item.end - item.start)))
     merged: list[Finding] = []
     rank = {"HIGH": 3, "MEDIUM": 2, "LOW": 1}
@@ -106,4 +107,4 @@ def scan_text(text: str) -> list[Finding]:
                 start=start, end=end,
                 masked_preview=_masked(match.group(rule.secret_group)),
             ))
-    return _merge_overlaps(findings)
+    return merge_findings(findings)
