@@ -1,84 +1,66 @@
-# Integration proposal: a shared privacy engine
+# SecretShield integration: implementation notes
 
 ## Goal
 
-Connect PromptFence's AI pre-sharing workflow with a repository secret-scanning workflow without collapsing their distinct responsibilities into one opaque command.
+Connect PromptFence's AI pre-sharing workflow to a broader credential detector while keeping repository scanning and runtime redaction as separate workflows.
 
-This document is a proposal. It does not claim that an integration with another project has been implemented.
+This integration is implemented as an optional backend on the `integrate/secretshield-engine` branch. It does not modify or merge code into Samarth Chugh's SecretShield repository.
 
-## Product boundaries
+## What is implemented in this branch
 
-### PromptFence adapter
-- Accepts text from a UTF-8 file or standard input.
-- Reports potential credentials and personal information.
-- Shows rule explanations and masked previews.
-- Can write a separate redacted copy.
-- Does not intercept browser traffic or automatically monitor other applications.
+- PromptFence retains its built-in detection engine as the default.
+- `--engine combined` runs PromptFence's built-in rules and SecretShield's detector.
+- SecretShield is an optional dependency, installed with `py -m pip install -e ".[secretshield]"`.
+- The adapter runs SecretShield in a short-lived child process because importing SecretShield enables process-wide stdout/stderr/logging wrappers.
+- The child receives input over stdin and returns only match offsets and rule kinds. Raw matched values are not serialized in the child response.
+- PromptFence validates offsets, normalizes findings, merges overlaps, and performs redaction itself.
+- Adapter parsing tests cover valid findings, entropy severity, malformed JSON, and invalid offsets.
 
-### Repository adapter
-- Accepts staged changes, tracked files, or an explicitly selected repository path.
-- Can return a failing exit code when policy says a finding should block a commit or build.
-- Must define behavior for deleted files, binary files, generated directories, symlinks, and diff context.
-- Must not silently skip data without reporting exclusions.
+## What remains separate
 
-## Shared core contract
+SecretShield's existing features remain in its own package and repository:
 
-The two adapters should consume the same conceptual rule and finding model.
+- Multi-language repository scanning
+- Staged Git scanning and commit hooks
+- Runtime stdout/stderr/logging protection
+- Auto-Fix and rotation guidance
+- GitHub Actions and SARIF output
 
-A rule should define:
-- Stable rule ID
-- Human-readable title
-- Category
-- Severity
-- Explanation
-- Pattern or matcher implementation
-- Exact span to mask, when applicable
+PromptFence does not reimplement these features. It uses SecretShield's detector as an additional source of findings for user-supplied text.
 
-A finding should define:
-- Rule ID
-- Category and severity
-- Start and end offsets against the original input
-- Masked preview
-- Explanation suitable for a developer reviewing the result
+## Why the adapter uses a child process
 
-Avoid putting raw matched secrets into logs, telemetry, or default JSON output.
+SecretShield's package import automatically enables runtime output protection. That is an intentional part of its API, but it would be an unwanted global side effect inside PromptFence. The adapter therefore starts a child interpreter, imports SecretShield there, disables its stream/logging hooks immediately, and calls its detector in isolation.
 
-## Cross-language integration options
+The parent process never imports SecretShield. The child returns only offsets and rule kinds, not matched values. A timeout and strict offset validation guard the process boundary.
 
-Choose one after inspecting the other project's implementation and license:
+## Installation and use
 
-1. **Shared JSON rule pack:** both scanners consume the same declarative rules and fixture corpus. This is usually the least invasive option when the projects use different languages.
-2. **Local JSON process interface:** one scanner invokes the other as a local process and consumes versioned JSON output over stdin/stdout. This is easy to prototype but needs strict versioning and error handling.
-3. **Shared library:** use only if both projects have compatible runtimes, packaging expectations, and licenses.
+```powershell
+py -m pip install -e ".[secretshield]"
+py -m promptfence scan examples/sample_prompt.txt --engine combined
+py -m promptfence scan examples/sample_prompt.txt --engine combined --redact-to redacted.txt
+```
 
-Do not copy code or import another project's implementation before checking its license and obtaining the owner's agreement.
+The default mode remains dependency-free:
 
-## Required compatibility tests
+```powershell
+py -m pip install -e .
+py -m promptfence scan examples/sample_prompt.txt
+```
 
-- Same fixture set produces equivalent rule IDs and severity classifications.
-- Redaction masks the intended secret span, not surrounding labels.
-- Multiple findings do not cause offset drift.
-- Overlapping findings have deterministic behavior.
-- Placeholder and environment-variable examples are tested as negatives.
-- Malformed input and unsupported encodings fail clearly.
-- JSON output is versioned and contains no raw secrets by default.
-- A clean scan is never described as proof that content is safe.
+## License and attribution
 
-## Proposed rollout
+SecretShield's repository declares the MIT License and its package metadata declares MIT. This integration consumes the published `secretshield` package as an optional dependency; it does not copy its source code. Project: [Sam3360/secretshield](https://github.com/Sam3360/secretshield).
 
-1. Inspect both repositories, licenses, runtimes, and current test suites.
-2. Agree on the exact finding schema and rule ownership.
-3. Add shared positive and negative fixtures.
-4. Implement the least invasive adapter.
-5. Run both projects' tests and compare outputs.
-6. Publish an integration guide with clear limits and rollback instructions.
+## Before calling this production-ready
 
-## Open decisions
+- Run PromptFence's full unit suite on the branch.
+- Install the optional dependency in a clean Python environment and run combined-mode tests end to end.
+- Compare detections on a synthetic positive/negative corpus.
+- Confirm no raw matched values appear in normal or JSON reports.
+- Test Windows PowerShell, Linux, and macOS process behavior.
+- Review timeout behavior and large-input performance.
+- Ask Samarth to review the integration design and coordinate any cross-project announcement.
 
-- Which project owns canonical rule definitions?
-- Are both projects licensed compatibly?
-- Which scanner is invoked by the other, if any?
-- Should repository policy block, warn, or only report by default?
-- How are rule updates versioned and reviewed?
-
-These decisions should be made with both project owners before code is merged.
+This is an initial integration milestone, not a claim that both repositories have been officially merged or jointly maintained.
