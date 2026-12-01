@@ -107,6 +107,7 @@ py -m unittest discover -s tests -v
 - [Threat model](docs/threat-model.md)
 - [Article 1: Why local-first prompt privacy?](articles/001-why-local-first-prompt-privacy.md)
 - [Article 2: Inside PromptFence](articles/002-inside-the-detection-engine.md)
+- [Project announcement](docs/launch-announcement.md)
 
 ## License
 
