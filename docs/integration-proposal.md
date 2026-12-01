@@ -4,9 +4,9 @@
 
 Connect PromptFence's AI pre-sharing workflow to a broader credential detector while keeping repository scanning and runtime redaction as separate workflows.
 
-This integration is implemented as an optional backend on the `integrate/secretshield-engine` branch. It does not modify or merge code into Samarth Chugh's SecretShield repository.
+The initial integration is implemented and merged into PromptFence's `main` branch. It does not modify or merge code into Samarth Chugh's SecretShield repository.
 
-## What is implemented in this branch
+## What is implemented
 
 - PromptFence retains its built-in detection engine as the default.
 - `--engine combined` runs PromptFence's built-in rules and SecretShield's detector.
@@ -15,6 +15,7 @@ This integration is implemented as an optional backend on the `integrate/secrets
 - The child receives input over stdin and returns only match offsets and rule kinds. Raw matched values are not serialized in the child response.
 - PromptFence validates offsets, normalizes findings, merges overlaps, and performs redaction itself.
 - Adapter parsing tests cover valid findings, entropy severity, malformed JSON, and invalid offsets.
+- CI has separate jobs for the dependency-free core and the optional combined backend. Both jobs passed on the integration pull request.
 
 ## What remains separate
 
@@ -55,12 +56,10 @@ SecretShield's repository declares the MIT License and its package metadata decl
 
 ## Before calling this production-ready
 
-- Run PromptFence's full unit suite on the branch.
-- Install the optional dependency in a clean Python environment and run combined-mode tests end to end.
-- Compare detections on a synthetic positive/negative corpus.
-- Confirm no raw matched values appear in normal or JSON reports.
-- Test Windows PowerShell, Linux, and macOS process behavior.
+- Run the integration on Windows PowerShell, Linux, and macOS.
+- Compare detections on a larger synthetic positive/negative corpus.
+- Review false-positive behavior from entropy-based matches.
 - Review timeout behavior and large-input performance.
-- Ask Samarth to review the integration design and coordinate any cross-project announcement.
+- Coordinate with Samarth before describing this as an official joint project or announcing a collaboration.
 
-This is an initial integration milestone, not a claim that both repositories have been officially merged or jointly maintained.
+This is a working optional detector integration in PromptFence. It is not an official merge of the two repositories or a claim of joint maintenance.
