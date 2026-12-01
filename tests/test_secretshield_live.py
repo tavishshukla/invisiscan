@@ -1,9 +1,21 @@
 import unittest
+from importlib.metadata import PackageNotFoundError, version
 
 from promptfence.secretshield_adapter import scan_with_secretshield
 from promptfence.detector import scan_text, merge_findings
 
 
+try:
+    version("secretshield")
+    SECRET_SHIELD_INSTALLED = True
+except PackageNotFoundError:
+    SECRET_SHIELD_INSTALLED = False
+
+
+@unittest.skipUnless(
+    SECRET_SHIELD_INSTALLED,
+    "install PromptFence with the [secretshield] extra to run live backend tests",
+)
 class SecretShieldLiveIntegrationTests(unittest.TestCase):
     def test_secretshield_backend_detects_a_fake_provider_token(self):
         fake_token = "ghp_abcdefghijklmnopqrstuvwxyz123456"
