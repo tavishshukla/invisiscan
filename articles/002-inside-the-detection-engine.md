@@ -1,6 +1,6 @@
 # Inside PromptFence: from regex match to redacted output
 
-*Technical note · PromptFence 0.2 development*
+*Technical note · PromptFence development*
 
 PromptFence is deliberately split into small modules. The command-line interface handles files and terminal output, the detector creates structured findings, the report module serializes those findings, and the redaction module transforms a copy of the input.
 
