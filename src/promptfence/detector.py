@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from bisect import bisect_right
-from dataclasses import asdict, dataclass
 import re
-from typing import Iterable
+from bisect import bisect_right
+from collections.abc import Iterable
+from dataclasses import asdict, dataclass
 
 
 @dataclass(frozen=True)
@@ -130,9 +130,7 @@ def _is_placeholder(value: str) -> bool:
         return True
     if normalized.startswith("$") and normalized.endswith("}") and len(normalized) <= 128:
         return True
-    if len(normalized) >= 6 and set(normalized) <= {"*", "x", "•", "-", "_"}:
-        return True
-    return False
+    return len(normalized) >= 6 and set(normalized) <= {"*", "x", "•", "-", "_"}
 
 
 def _line_column(offset: int, line_starts: list[int]) -> tuple[int, int]:
