@@ -9,7 +9,6 @@ from typing import Any
 
 from .detector import RULES
 
-
 MAX_CONFIG_BYTES = 64 * 1024
 MAX_ALLOWLIST_VALUES = 1000
 MAX_CUSTOM_LITERALS = 100
