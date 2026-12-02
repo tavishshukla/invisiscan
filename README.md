@@ -177,3 +177,7 @@ The integration is provided through a separate optional package dependency and a
 ## License
 
 InvisiScan is licensed under the MIT License. See [LICENSE](LICENSE). Third-party components retain their respective licences; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Visual Studio Code
+
+An initial VS Code extension is included in [vscode-extension/](vscode-extension/). It scans selected text or the active editor using the local InvisiScan CLI and displays findings as editor diagnostics. It passes content through standard input, does not upload it, and does not modify the document. See the [extension guide](docs/vscode-extension.md). The extension is currently a source preview and is not published to the VS Code Marketplace.
