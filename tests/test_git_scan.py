@@ -22,8 +22,7 @@ class GitStagedScanTests(unittest.TestCase):
     def _git(self, *arguments):
         return subprocess.run(
             ["git", "-C", str(self.root), *arguments],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            capture_output=True,
             check=True,
         )
 
