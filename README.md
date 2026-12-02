@@ -151,6 +151,12 @@ py -m unittest discover -s tests -v
 - [External publication pack](publishing/external-publication-pack.md) — platform-specific titles, tags, and submission notes.
 - [Project announcement](docs/launch-announcement.md)
 
+## Acknowledgements
+
+PromptFence optionally integrates the detection engine from **[SecretShield](https://github.com/Sam3360/secretshield)**, created and maintained by **[Samarth Chugh (@Sam3360)](https://github.com/Sam3360)**. Thanks to Samarth for building and maintaining SecretShield and for making it available under the MIT License.
+
+The integration is provided through a separate optional package dependency and a PromptFence-maintained adapter. SecretShield remains Samarth's independent project. Its attribution and MIT licence notice are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 ## License
 
-MIT. See [LICENSE](LICENSE).
+PromptFence is licensed under the MIT License. See [LICENSE](LICENSE). Third-party components retain their respective licences; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
