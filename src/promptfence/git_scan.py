@@ -45,7 +45,7 @@ def scan_staged_changes(
         result.issues.append(ScanIssue(str(repository), "path is not inside a Git repository"))
         return result
 
-    root = Path(os.fsdecode(root_result.stdout.removesuffix(b"\\n"))).resolve()
+    root = Path(os.fsdecode(root_result.stdout.removesuffix(b"\n"))).resolve()
     try:
         changed_result = _git(
             root, "diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z", "--",
