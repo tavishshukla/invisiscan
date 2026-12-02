@@ -1,6 +1,8 @@
 import contextlib
 import io
 import json
+import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -69,6 +71,26 @@ class CliTests(unittest.TestCase):
         self.assertEqual(result, 0)
         self.assertIn('"version": "2.1.0"', output.getvalue())
         self.assertNotIn("synthetic-sarif-value", output.getvalue())
+
+    def test_scan_git_command_scans_staged_index_content(self):
+        if not shutil.which("git"):
+            self.skipTest("Git is required for staged-scan CLI tests")
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            subprocess.run(["git", "-C", folder, "init", "--quiet"], check=True)
+            subprocess.run(["git", "-C", folder, "config", "user.name", "PromptFence Tests"], check=True)
+            subprocess.run(["git", "-C", folder, "config", "user.email", "promptfence-tests@example.invalid"], check=True)
+            source = root / ".env"
+            source.write_text("API_KEY=synthetic-staged-secret123\\n", encoding="utf-8")
+            subprocess.run(["git", "-C", folder, "add", ".env"], check=True)
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                result = main(["scan-git", folder, "--json"])
+        report = json.loads(output.getvalue())
+        self.assertEqual(result, 0)
+        self.assertEqual(report["scan"]["files_scanned"], 1)
+        self.assertIn("credential_assignment", [item["rule_id"] for item in report["findings"]])
+        self.assertNotIn("synthetic-staged-secret123", output.getvalue())
 
     def test_rejects_redaction_for_directory(self):
         with tempfile.TemporaryDirectory() as folder:
