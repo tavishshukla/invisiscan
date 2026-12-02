@@ -81,7 +81,7 @@ class CliTests(unittest.TestCase):
             subprocess.run(["git", "-C", folder, "config", "user.name", "PromptFence Tests"], check=True)
             subprocess.run(["git", "-C", folder, "config", "user.email", "promptfence-tests@example.invalid"], check=True)
             source = root / ".env"
-            source.write_text("API_KEY=synthetic-staged-secret123\\n", encoding="utf-8")
+            source.write_text("API_KEY=synthetic-staged-secret123\n", encoding="utf-8")
             subprocess.run(["git", "-C", folder, "add", ".env"], check=True)
             output = io.StringIO()
             with contextlib.redirect_stdout(output):
