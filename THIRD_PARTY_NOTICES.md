@@ -2,7 +2,7 @@
 
 ## SecretShield
 
-PromptFence can optionally use the [SecretShield](https://github.com/Sam3360/secretshield) Python package as an additional detection backend through PromptFence's adapter.
+InvisiScan can optionally use the [SecretShield](https://github.com/Sam3360/secretshield) Python package as an additional detection backend through InvisiScan's adapter.
 
 - **Project:** SecretShield
 - **Author:** Samarth Chugh ([Sam3360](https://github.com/Sam3360))
@@ -10,7 +10,7 @@ PromptFence can optionally use the [SecretShield](https://github.com/Sam3360/sec
 - **Package:** https://pypi.org/project/secretshield/
 - **License:** MIT
 
-SecretShield is an independently maintained project. PromptFence invokes the separately distributed SecretShield package when the optional `secretshield` extra is installed. The PromptFence adapter and its integration tests are maintained in this repository. This notice is an attribution and licence reference; it does not imply that Samarth authored PromptFence or that the projects have the same maintainers.
+SecretShield is an independently maintained project. InvisiScan invokes the separately distributed SecretShield package when the optional `secretshield` extra is installed. The InvisiScan adapter and its integration tests are maintained in this repository. This notice is an attribution and licence reference; it does not imply that Samarth authored InvisiScan or that the projects have the same maintainers.
 
 The upstream SecretShield repository's MIT licence contains the following copyright and permission notice:
 
