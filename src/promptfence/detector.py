@@ -89,7 +89,7 @@ RULES: tuple[Rule, ...] = (
          secret_group="secret"),
     Rule("credential_assignment", "Credential-like assignment", "credential", "HIGH",
          "This looks like a value assigned to a password, token, secret, or API-key field.",
-         re.compile(r"""(?i)\b(?:[A-Za-z_][A-Za-z0-9_]*_)?(?:api[_-]?key|access[_-]?token|refresh[_-]?token|auth[_-]?token|token|secret|password|passwd|pwd|private[_-]?key)\b\s*[:=]\s*["']?(?P<secret>[A-Za-z0-9_./+=-]{8,})["']?"""),
+         re.compile(r"""(?i)\b(?:[A-Za-z_][A-Za-z0-9_]*_)?(?:api[_-]?key|access[_-]?token|refresh[_-]?token|auth[_-]?token|token|secret|password|passwd|pwd|private[_-]?key)\b["']?\s*[:=]\s*["']?(?P<secret>[A-Za-z0-9_./+=-]{8,})["']?"""),
          secret_group="secret"),
     Rule("email_address", "Email address", "personal information", "MEDIUM",
          "Email addresses can identify a person or an account.",
