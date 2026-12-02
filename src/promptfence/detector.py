@@ -138,6 +138,17 @@ def _line_column(offset: int, line_starts: list[int]) -> tuple[int, int]:
     return index + 1, offset - line_starts[index] + 1
 
 
+def _is_email_in_url_authority(text: str, start: int, end: int) -> bool:
+    """Avoid treating the user-info/host portion of a connection URI as an email."""
+    scheme_start = text.rfind("://", 0, start)
+    if scheme_start < 0:
+        return False
+    authority_end = text.find("/", scheme_start + 3)
+    if authority_end < 0:
+        authority_end = len(text)
+    return start < authority_end and end <= authority_end and "@" in text[start:end]
+
+
 def merge_findings(findings: Iterable[Finding]) -> list[Finding]:
     """Merge overlapping spans without exposing the underlying matched text."""
     ordered = sorted(findings, key=lambda item: (item.start, -(item.end - item.start)))
@@ -183,6 +194,8 @@ def scan_text(
         for match in rule.pattern.finditer(text):
             start, end = match.span(rule.secret_group)
             value = match.group(rule.secret_group)
+            if rule.rule_id == "email_address" and _is_email_in_url_authority(text, start, end):
+                continue
             if value in exact_allowlist:
                 continue
             if rule.rule_id in {"credential_assignment", "cloud_secret_assignment", "database_connection_string"} and _is_placeholder(value):
