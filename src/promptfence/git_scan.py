@@ -114,7 +114,11 @@ def scan_staged_changes(
             result.files_skipped += 1
             result.issues.append(ScanIssue(relative, "Git staged-file read timed out"))
             continue
-        except (ValueError, OSError):
+        except ValueError as error:
+            result.files_skipped += 1
+            result.issues.append(ScanIssue(relative, str(error)))
+            continue
+        except OSError:
             result.files_skipped += 1
             result.issues.append(ScanIssue(relative, "staged file could not be safely read"))
             continue
