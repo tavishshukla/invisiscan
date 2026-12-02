@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from promptfence.cli import main
+from invisiscan.cli import main
 
 
 class CliTests(unittest.TestCase):
@@ -78,8 +78,8 @@ class CliTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             subprocess.run(["git", "-C", folder, "init", "--quiet"], check=True)
-            subprocess.run(["git", "-C", folder, "config", "user.name", "PromptFence Tests"], check=True)
-            subprocess.run(["git", "-C", folder, "config", "user.email", "promptfence-tests@example.invalid"], check=True)
+            subprocess.run(["git", "-C", folder, "config", "user.name", "InvisiScan Tests"], check=True)
+            subprocess.run(["git", "-C", folder, "config", "user.email", "invisiscan-tests@example.invalid"], check=True)
             source = root / ".env"
             source.write_text("API_KEY=synthetic-staged-secret123\n", encoding="utf-8")
             subprocess.run(["git", "-C", folder, "add", ".env"], check=True)
