@@ -140,7 +140,7 @@ def scan_with_secretshield(source: str, timeout_seconds: int = 20) -> list[Findi
 
     if result.returncode == 3:
         raise SecretShieldUnavailable(
-            'SecretShield is not installed. Install PromptFence with: '
+            'SecretShield is not installed. Install InvisiScan with: '
             'py -m pip install -e ".[secretshield]"'
         )
     if result.returncode != 0:
