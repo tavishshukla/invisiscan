@@ -1,6 +1,6 @@
 # Architecture
 
-PromptFence is a local text-processing pipeline with separate input, detection, reporting, and redaction responsibilities.
+InvisiScan is a local text-processing pipeline with separate input, detection, reporting, and redaction responsibilities.
 
 ~~~text
 file / stdin / directory
@@ -38,9 +38,9 @@ The default engine uses only the Python standard library. The optional combined 
 
 ## Process boundary
 
-SecretShield enables runtime stream/logging protection when imported. PromptFence launches a short-lived child interpreter rather than importing that package in the CLI process. The child receives source text through stdin and emits only match offsets and rule kinds. PromptFence validates the output and owns its report and redaction behavior.
+SecretShield enables runtime stream/logging protection when imported. InvisiScan launches a short-lived child interpreter rather than importing that package in the CLI process. The child receives source text through stdin and emits only match offsets and rule kinds. InvisiScan validates the output and owns its report and redaction behavior.
 
-The child is invoked with an argument list, not a shell command, and has a timeout. The input and parsed response have explicit limits. The parent never echoes child stderr into the terminal. This is process isolation, not a sandbox: the child runs with the same user permissions as PromptFence.
+The child is invoked with an argument list, not a shell command, and has a timeout. The input and parsed response have explicit limits. The parent never echoes child stderr into the terminal. This is process isolation, not a sandbox: the child runs with the same user permissions as InvisiScan.
 
 ## Finding model
 
