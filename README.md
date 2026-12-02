@@ -54,7 +54,8 @@ SecretShield project: [github.com/Sam3360/secretshield](https://github.com/Sam33
 
 ## Current capabilities
 
-- Local scanning of UTF-8 files and standard input.
+- Local scanning of UTF-8 files, directories, standard input, and staged Git index contents.
+- Read-only staged-change scanning that inspects the exact staged blob rather than potentially different working-tree contents.
 - Pattern rules for private-key headers, GitHub and GitLab token shapes, AWS access-key IDs, AI-service-style keys, bearer tokens, credential assignments, email addresses, and likely Indian mobile numbers.
 - Optional combined detection using SecretShield's known-format and entropy-based rules.
 - Structured findings with rule IDs, categories, severity, explanations, character offsets, and masked previews.
@@ -121,6 +122,21 @@ Get JSON output:
 py -m promptfence scan examples/sample_prompt.txt --json
 ```
 
+Scan added and modified files staged for the next Git commit:
+
+```powershell
+py -m promptfence scan-git .
+```
+
+The staged scanner reads file contents from Git's index, so it checks what is actually staged rather than unstaged edits in the working tree. It skips deleted files, unsupported file types, symlinks, submodules, binary-looking files, and files above the configured size limit. An incomplete scan returns exit code 2; `--fail-on-findings` returns exit code 1 when findings are present. If no supported staged changes are found, the command reports that there was nothing to inspect rather than claiming the repository is clean.
+
+For machine-readable output or CI use:
+
+```powershell
+py -m promptfence scan-git . --json --fail-on-findings
+py -m promptfence scan-git . --sarif
+```
+
 Run tests:
 
 ```powershell
@@ -131,6 +147,7 @@ py -m unittest discover -s tests -v
 
 - Regex and entropy matching can miss unknown formats and can flag harmless strings.
 - A clean scan means only that no configured pattern matched.
+- Staged Git scanning inspects added/modified index blobs only; it does not scan unstaged edits, deleted files, Git history, or untracked files. Run a normal directory scan for a broader working-tree review.
 - PromptFence does not intercept browser traffic, monitor applications, or automatically inspect clipboard changes.
 - It does not upload content, call external reputation services, or submit prompts to AI providers.
 - Combined mode starts a local Python child process and passes the supplied text over stdin; it makes no network request.
