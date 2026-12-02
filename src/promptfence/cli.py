@@ -12,7 +12,7 @@ from .config import ConfigurationError, load_config
 from .detector import scan_text
 from .redaction import redact_text
 from .report import format_json_report, format_sarif_report, format_text_report
-from .scanner import DEFAULT_MAX_FILE_BYTES, ScanResult, scan_path, read_text_file
+from .scanner import DEFAULT_MAX_FILE_BYTES, ScanResult, read_text_file, scan_path
 from .secretshield_adapter import SecretShieldBackendError, SecretShieldUnavailable, scan_combined
 
 
