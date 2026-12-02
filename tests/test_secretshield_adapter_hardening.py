@@ -57,12 +57,14 @@ class SecretShieldHardeningTests(unittest.TestCase):
         self.assertEqual(kwargs["input"], "synthetic-token-value")
 
     def test_timeout_becomes_backend_error(self):
-        with patch(
-            "promptfence.secretshield_adapter.subprocess.run",
-            side_effect=subprocess.TimeoutExpired(cmd=["python"], timeout=20),
+        with (
+            patch(
+                "promptfence.secretshield_adapter.subprocess.run",
+                side_effect=subprocess.TimeoutExpired(cmd=["python"], timeout=20),
+            ),
+            self.assertRaises(SecretShieldBackendError),
         ):
-            with self.assertRaises(SecretShieldBackendError):
-                scan_with_secretshield("synthetic")
+            scan_with_secretshield("synthetic")
 
 
 if __name__ == "__main__":
