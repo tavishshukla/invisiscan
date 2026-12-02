@@ -1,0 +1,63 @@
+{
+  "name": "invisiscan",
+  "displayName": "InvisiScan",
+  "description": "Scan selected text and editor contents locally for likely secrets and personal information.",
+  "version": "0.1.0",
+  "publisher": "tavishshukla",
+  "license": "MIT",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Other", "Linters", "Programming Languages"],
+  "keywords": ["security", "privacy", "secrets", "ai", "prompt", "scanner"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "invisiscan.scanSelection", "title": "InvisiScan: Scan Selected Text" },
+      { "command": "invisiscan.scanDocument", "title": "InvisiScan: Scan Active Editor" },
+      { "command": "invisiscan.clearDiagnostics", "title": "InvisiScan: Clear Findings" }
+    ],
+    "menus": {
+      "editor/context": [
+        { "command": "invisiscan.scanSelection", "when": "editorHasSelection", "group": "navigation" }
+      ]
+    },
+    "configuration": {
+      "title": "InvisiScan",
+      "properties": {
+        "invisiscan.executable": {
+          "type": "string",
+          "default": "invisiscan",
+          "description": "Path or command name for the installed InvisiScan CLI."
+        },
+        "invisiscan.engine": {
+          "type": "string",
+          "enum": ["invisiscan", "combined"],
+          "default": "invisiscan",
+          "description": "Detection engine. The combined engine requires the optional SecretShield dependency."
+        },
+        "invisiscan.configPath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional path to a InvisiScan JSON configuration file."
+        },
+        "invisiscan.maxInputBytes": {
+          "type": "number",
+          "default": 5242880,
+          "minimum": 1024,
+          "maximum": 52428800,
+          "description": "Maximum UTF-8 input size sent to the local scanner."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.3.3"
+  }
+}
