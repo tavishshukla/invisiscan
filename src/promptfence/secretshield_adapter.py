@@ -164,10 +164,7 @@ def scan_combined(
 ) -> list[Finding]:
     """Run both detectors and merge their overlapping findings."""
     built_in = scan_text(source, config=config, source=source_path)
-    try:
-        extra = scan_with_secretshield(source)
-    except (SecretShieldUnavailable, SecretShieldBackendError):
-        raise
+    extra = scan_with_secretshield(source)
     if source_path:
         extra = [
             Finding(
