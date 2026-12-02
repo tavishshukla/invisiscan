@@ -1,0 +1,63 @@
+{
+  "name": "promptfence",
+  "displayName": "PromptFence",
+  "description": "Scan selected text and editor contents locally for likely secrets and personal information.",
+  "version": "0.1.0",
+  "publisher": "tavishshukla",
+  "license": "MIT",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Other", "Linters", "Programming Languages"],
+  "keywords": ["security", "privacy", "secrets", "ai", "prompt", "scanner"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "promptfence.scanSelection", "title": "PromptFence: Scan Selected Text" },
+      { "command": "promptfence.scanDocument", "title": "PromptFence: Scan Active Editor" },
+      { "command": "promptfence.clearDiagnostics", "title": "PromptFence: Clear Findings" }
+    ],
+    "menus": {
+      "editor/context": [
+        { "command": "promptfence.scanSelection", "when": "editorHasSelection", "group": "navigation" }
+      ]
+    },
+    "configuration": {
+      "title": "PromptFence",
+      "properties": {
+        "promptfence.executable": {
+          "type": "string",
+          "default": "promptfence",
+          "description": "Path or command name for the installed PromptFence CLI."
+        },
+        "promptfence.engine": {
+          "type": "string",
+          "enum": ["promptfence", "combined"],
+          "default": "promptfence",
+          "description": "Detection engine. The combined engine requires the optional SecretShield dependency."
+        },
+        "promptfence.configPath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional path to a PromptFence JSON configuration file."
+        },
+        "promptfence.maxInputBytes": {
+          "type": "number",
+          "default": 5242880,
+          "minimum": 1024,
+          "maximum": 52428800,
+          "description": "Maximum UTF-8 input size sent to the local scanner."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.3.3"
+  }
+}
