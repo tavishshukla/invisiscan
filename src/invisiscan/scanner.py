@@ -74,7 +74,7 @@ def _excluded(relative_path: str, patterns: tuple[str, ...]) -> bool:
 
 
 def _scan_text(text: str, source: str, engine: str, config: dict[str, object] | None) -> list[Finding]:
-    if engine == "promptfence":
+    if engine == "invisiscan":
         return scan_text(text, config=config, source=source)
     if engine == "combined":
         from .secretshield_adapter import scan_combined
@@ -148,7 +148,7 @@ def _directory_candidates(
 def scan_path(
     path: str | Path,
     *,
-    engine: str = "promptfence",
+    engine: str = "invisiscan",
     config: dict[str, object] | None = None,
     recursive: bool = False,
     excludes: tuple[str, ...] = (),
