@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a reproducible PromptFence problem
+description: Report a reproducible InvisiScan problem
 title: "[bug] "
 labels: ["bug"]
 body:
