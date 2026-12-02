@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from promptfence.secretshield_adapter import (
+from invisiscan.secretshield_adapter import (
     SecretShieldBackendError,
     decode_secretshield_matches,
 )
