@@ -17,8 +17,7 @@ def _git(root: Path, *arguments: str) -> subprocess.CompletedProcess[bytes]:
     """Run a fixed Git command without a shell or user-controlled options."""
     return subprocess.run(
         ["git", "-C", str(root), *arguments],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        capture_output=True,
         check=False,
         timeout=GIT_COMMAND_TIMEOUT_SECONDS,
     )
