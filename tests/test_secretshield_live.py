@@ -1,9 +1,8 @@
-from importlib.metadata import PackageNotFoundError, version
 import unittest
+from importlib.metadata import PackageNotFoundError, version
 
 from promptfence.detector import merge_findings, scan_text
 from promptfence.secretshield_adapter import scan_with_secretshield
-
 
 try:
     version("secretshield")
