@@ -1,4 +1,4 @@
-"""Synthetic micro-benchmarks for the PromptFence scanner.
+"""Synthetic micro-benchmarks for the InvisiScan scanner.
 
 Run after installing the package:
     python benchmarks/benchmark_scan.py
@@ -14,8 +14,8 @@ import tempfile
 import time
 from pathlib import Path
 
-from promptfence.detector import scan_text
-from promptfence.scanner import scan_path
+from invisiscan.detector import scan_text
+from invisiscan.scanner import scan_path
 
 
 def measure(label: str, operation, iterations: int) -> None:
@@ -34,7 +34,7 @@ def measure(label: str, operation, iterations: int) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Measure synthetic PromptFence scan workloads.")
+    parser = argparse.ArgumentParser(description="Measure synthetic InvisiScan scan workloads.")
     parser.add_argument("--iterations", type=int, default=3)
     parser.add_argument("--combined", action="store_true", help="also measure the optional SecretShield engine")
     args = parser.parse_args()
@@ -71,7 +71,7 @@ def main() -> int:
 
     if args.combined:
         try:
-            from promptfence.secretshield_adapter import scan_combined
+            from invisiscan.secretshield_adapter import scan_combined
             measure("combined engine", lambda: scan_combined(small), args.iterations)
         except RuntimeError as error:
             print(f"combined engine unavailable: {error}")
