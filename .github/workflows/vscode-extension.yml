@@ -1,10 +1,6 @@
 name: vscode-extension
 
 on:
-  pull_request:
-    paths:
-      - "vscode-extension/**"
-      - ".github/workflows/vscode-extension.yml"
   push:
     branches: [main]
     paths:
