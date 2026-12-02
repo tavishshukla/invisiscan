@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for considering a contribution to PromptFence.
+Thanks for considering a contribution to InvisiScan.
 
 ## Development setup
 
@@ -32,7 +32,7 @@ For changes to a detection rule, include positive and negative synthetic example
 - Preserve character-offset semantics and test Unicode inputs.
 - Keep custom configuration bounded and validated.
 - Do not claim that a clean scan proves content is safe.
-- Keep PromptFence and SecretShield distinct projects; do not imply official collaboration.
+- Keep InvisiScan and SecretShield distinct projects; do not imply official collaboration.
 
 ## Pull requests
 
