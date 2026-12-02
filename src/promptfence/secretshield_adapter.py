@@ -8,7 +8,6 @@ import sys
 
 from .detector import Finding, merge_findings, scan_text
 
-
 MAX_COMBINED_INPUT_BYTES = 5 * 1024 * 1024
 MAX_CHILD_OUTPUT_BYTES = 8 * 1024 * 1024
 MAX_CHILD_FINDINGS = 10_000
@@ -34,14 +33,11 @@ print(json.dumps([
 ]))
 """
 
-
 class SecretShieldUnavailable(RuntimeError):
     """Raised when the optional SecretShield package is not installed."""
 
-
 class SecretShieldBackendError(RuntimeError):
     """Raised when the isolated SecretShield scan cannot complete safely."""
-
 
 _KIND_TITLES = {
     "aws_access_key_id": "AWS access-key identifier",
@@ -66,12 +62,10 @@ _KIND_TITLES = {
     "discord_webhook_url": "Discord webhook URL",
 }
 
-
 def _line_column(source: str, offset: int) -> tuple[int, int]:
     line = source.count("\n", 0, offset) + 1
     previous_newline = source.rfind("\n", 0, offset)
     return line, offset - previous_newline
-
 
 def decode_secretshield_matches(payload: str, source: str) -> list[Finding]:
     """Validate value-free child JSON and convert it into normalized findings."""
@@ -121,7 +115,6 @@ def decode_secretshield_matches(payload: str, source: str) -> list[Finding]:
         ))
     return findings
 
-
 def scan_with_secretshield(source: str, timeout_seconds: int = 20) -> list[Finding]:
     """Run SecretShield's detector without importing it into this process."""
     if len(source.encode("utf-8")) > MAX_COMBINED_INPUT_BYTES:
@@ -155,7 +148,6 @@ def scan_with_secretshield(source: str, timeout_seconds: int = 20) -> list[Findi
             f"SecretShield backend exited with status {result.returncode}."
         )
     return decode_secretshield_matches(result.stdout, source)
-
 
 def scan_combined(
     source: str,
