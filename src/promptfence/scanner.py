@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 import fnmatch
 import os
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from .detector import Finding, scan_text
@@ -141,8 +141,7 @@ def _directory_candidates(
                 result.files_skipped += 1
                 result.issues.append(ScanIssue(relative, "directory entry could not be inspected"))
 
-        for child in reversed(child_directories):
-            pending.append(child)
+        pending.extend(reversed(child_directories))
 
     return candidates
 
