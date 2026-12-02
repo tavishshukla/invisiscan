@@ -1,14 +1,14 @@
 # Designing privacy-preserving reports for a secret scanner
 
-*Engineering note · PromptFence*
+*Engineering note · InvisiScan*
 
 A scanner can detect a credential correctly and still create a new disclosure by printing the complete match in its report.
 
-That is why reporting needs its own security design. PromptFence treats a finding as a structured record that should be useful for triage without repeating the sensitive value it just identified.
+That is why reporting needs its own security design. InvisiScan treats a finding as a structured record that should be useful for triage without repeating the sensitive value it just identified.
 
 ## Keep the result useful without returning the secret
 
-A PromptFence finding carries:
+A InvisiScan finding carries:
 
 - A stable rule identifier and human-readable title.
 - A category and severity.
@@ -32,7 +32,7 @@ The location is calculated against the original Python string. This matters for 
 
 The human-readable report is designed for a person reviewing a prompt. JSON is intended for scripts and other tools. SARIF 2.1.0 adds a conventional rule/result model and source regions that can be consumed by compatible code-scanning systems.
 
-The SARIF output is an export format, not an upload integration. PromptFence currently prints the report; it does not configure a GitHub Code Scanning workflow or upload results on the user's behalf.
+The SARIF output is an export format, not an upload integration. InvisiScan currently prints the report; it does not configure a GitHub Code Scanning workflow or upload results on the user's behalf.
 
 Every output format must preserve the same core invariant: do not place the full raw match in normal reports.
 
@@ -44,7 +44,7 @@ This is not an AST-aware transformation. Replacing a string value in JSON may le
 
 ## Failure must not look like a clean scan
 
-Skipping an unreadable or oversized file is not the same as scanning it successfully and finding nothing. PromptFence reports scan issues and returns a distinct non-zero exit code for incomplete scans or engine failures.
+Skipping an unreadable or oversized file is not the same as scanning it successfully and finding nothing. InvisiScan reports scan issues and returns a distinct non-zero exit code for incomplete scans or engine failures.
 
 That distinction is important for automation. A pipeline that interprets every empty findings list as a successful clean scan can hide failures in the scanner itself.
 
@@ -56,9 +56,9 @@ The implementation is experimental. A passing test suite demonstrates the tested
 
 ## Project
 
-PromptFence is a local-first command-line scanner for text shared with AI tools.
+InvisiScan is a local-first command-line scanner for text shared with AI tools.
 
-- Source: https://github.com/tavishshukla/promptfence
-- CLI and reporting reference: https://github.com/tavishshukla/promptfence/blob/main/docs/cli-reference.md
-- Redaction semantics: https://github.com/tavishshukla/promptfence/blob/main/docs/redaction.md
-- Threat model: https://github.com/tavishshukla/promptfence/blob/main/docs/threat-model.md
+- Source: https://github.com/tavishshukla/invisiscan
+- CLI and reporting reference: https://github.com/tavishshukla/invisiscan/blob/main/docs/cli-reference.md
+- Redaction semantics: https://github.com/tavishshukla/invisiscan/blob/main/docs/redaction.md
+- Threat model: https://github.com/tavishshukla/invisiscan/blob/main/docs/threat-model.md
