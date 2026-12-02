@@ -10,6 +10,7 @@ from pathlib import Path
 
 from .config import ConfigurationError, load_config
 from .detector import scan_text
+from .git_scan import scan_staged_changes
 from .redaction import redact_text
 from .report import format_json_report, format_sarif_report, format_text_report
 from .scanner import DEFAULT_MAX_FILE_BYTES, ScanResult, read_text_file, scan_path
@@ -122,6 +123,17 @@ def build_parser() -> argparse.ArgumentParser:
         help="maximum input size per file (default: 5242880; max: 52428800)",
     )
     scan_parser.add_argument("--fail-on-findings", action="store_true", help="return exit code 1 when findings are present")
+
+    git_parser = subparsers.add_parser("scan-git", help="scan added and modified files staged in a Git repository")
+    git_parser.add_argument("repository", nargs="?", default=".", help="path inside the Git repository (default: current directory)")
+    git_parser.add_argument("--json", action="store_true", help="print a JSON report")
+    git_parser.add_argument("--sarif", action="store_true", help="print a SARIF 2.1.0 report")
+    git_parser.add_argument("--config", metavar="PATH", help="load a validated JSON configuration file")
+    git_parser.add_argument(
+        "--max-file-bytes", type=_positive_int, default=DEFAULT_MAX_FILE_BYTES,
+        help="maximum staged input size per file (default: 5242880; max: 52428800)",
+    )
+    git_parser.add_argument("--fail-on-findings", action="store_true", help="return exit code 1 when findings are present")
     return parser
 
 
@@ -130,6 +142,34 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.json and args.sarif:
         parser.error("--json and --sarif cannot be used together")
+
+    if args.command == "scan-git":
+        try:
+            config = load_config(args.config) if args.config else None
+        except ConfigurationError as error:
+            print(f"PromptFence: invalid configuration: {error}", file=sys.stderr)
+            return 2
+        result = scan_staged_changes(
+            args.repository, config=config, max_file_bytes=args.max_file_bytes,
+        )
+        findings = result.findings
+        scan_summary = {
+            "files_scanned": result.files_scanned,
+            "files_skipped": result.files_skipped,
+            "issues": [{"path": issue.path, "reason": issue.reason} for issue in result.issues],
+        }
+        if args.sarif:
+            output = format_sarif_report(findings)
+        elif args.json:
+            output = format_json_report(findings, scan_summary)
+        else:
+            output = format_text_report(findings, scan_summary)
+        print(output)
+        if result.issues:
+            return 2
+        if args.fail_on_findings and findings:
+            return 1
+        return 0
 
     try:
         config = load_config(args.config) if args.config else None
