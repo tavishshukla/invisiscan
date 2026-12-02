@@ -21,7 +21,7 @@ Use [Designing privacy-preserving reports for a secret scanner](../articles/005-
 
 - Suggested title: Masked Findings, Source Locations, and SARIF: Building Safer Scanner Reports
 - Suggested tags: Python, Security, Open Source, Developer Tools
-- Suggested excerpt: PromptFence separates detection from reporting and redaction. Its text, JSON, and SARIF outputs carry a masked preview and remediation context rather than the complete matched value.
+- Suggested excerpt: InvisiScan separates detection from reporting and redaction. Its text, JSON, and SARIF outputs carry a masked preview and remediation context rather than the complete matched value.
 - Link the CLI reference and threat model.
 
 ## Medium
@@ -46,6 +46,6 @@ The articles and platform-specific drafts are committed to GitHub. They have **n
 - Use an age-appropriate public profile and follow each platform's account rules.
 - Do not include a school name, personal phone number, home address, or private email.
 - Keep the public project contact route separate from personal contact details.
-- Describe the integration accurately: PromptFence optionally uses SecretShield's detector; the two repositories have not been merged and this is not an official joint project.
+- Describe the integration accurately: InvisiScan optionally uses SecretShield's detector; the two repositories have not been merged and this is not an official joint project.
 - Add external article URLs to this file only after publication.
 - Do not claim that a platform accepted or published a submission until its page is live.
