@@ -46,7 +46,7 @@ def scan_staged_changes(
         result.issues.append(ScanIssue(str(repository), "path is not inside a Git repository"))
         return result
 
-    root = Path(os.fsdecode(root_result.stdout.strip())).resolve()
+    root = Path(os.fsdecode(root_result.stdout.removesuffix(b"\\n"))).resolve()
     try:
         changed_result = _git(
             root, "diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z", "--",
@@ -109,6 +109,8 @@ def scan_staged_changes(
             if content_result.returncode != 0:
                 raise ValueError("staged file content could not be read")
             data = content_result.stdout
+            if len(data) > max_file_bytes:
+                raise ValueError(f"staged file exceeds the {max_file_bytes}-byte limit")
         except subprocess.TimeoutExpired:
             result.files_skipped += 1
             result.issues.append(ScanIssue(relative, "Git staged-file read timed out"))
