@@ -3,8 +3,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from promptfence.config import validate_config
-from promptfence.scanner import scan_path
+from invisiscan.config import validate_config
+from invisiscan.scanner import scan_path
 
 
 class ScannerTests(unittest.TestCase):
@@ -64,7 +64,7 @@ class ScannerTests(unittest.TestCase):
             root = Path(folder)
             for name in ("a.txt", "b.txt", "c.txt"):
                 (root / name).write_text("safe text", encoding="utf-8")
-            with patch("promptfence.scanner.MAX_DIRECTORY_ENTRIES", 2):
+            with patch("invisiscan.scanner.MAX_DIRECTORY_ENTRIES", 2):
                 result = scan_path(root)
         self.assertEqual(result.files_scanned, 2)
         self.assertTrue(any("entry limit" in issue.reason for issue in result.issues))
