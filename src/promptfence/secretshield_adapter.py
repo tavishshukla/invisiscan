@@ -1,9 +1,4 @@
-"""Optional SecretShield backend, isolated in a child process.
-
-SecretShield enables stdout/stderr/logging wrappers when imported. Running
-its detector in a short-lived subprocess keeps those process-global hooks
-out of the PromptFence process and keeps the dependency optional.
-"""
+"""Optional SecretShield backend, isolated in a child process."""
 
 from __future__ import annotations
 
@@ -13,6 +8,9 @@ import sys
 
 from .detector import Finding, merge_findings, scan_text
 
+MAX_COMBINED_INPUT_BYTES = 5 * 1024 * 1024
+MAX_CHILD_OUTPUT_BYTES = 8 * 1024 * 1024
+MAX_CHILD_FINDINGS = 10_000
 
 _SECRETShield_SCRIPT = r"""
 import json
@@ -20,8 +18,7 @@ import sys
 
 try:
     import secretshield
-    # Its package import enables runtime stream/logging protection.
-    # Disable that immediately: this process is being used only as a scanner.
+    # Package import enables runtime stream/logging protection.
     secretshield.disable()
     from secretshield.detector import detect
 except ModuleNotFoundError:
@@ -36,14 +33,11 @@ print(json.dumps([
 ]))
 """
 
-
 class SecretShieldUnavailable(RuntimeError):
     """Raised when the optional SecretShield package is not installed."""
 
-
 class SecretShieldBackendError(RuntimeError):
     """Raised when the isolated SecretShield scan cannot complete safely."""
-
 
 _KIND_TITLES = {
     "aws_access_key_id": "AWS access-key identifier",
@@ -68,35 +62,41 @@ _KIND_TITLES = {
     "discord_webhook_url": "Discord webhook URL",
 }
 
+def _line_column(source: str, offset: int) -> tuple[int, int]:
+    line = source.count("\n", 0, offset) + 1
+    previous_newline = source.rfind("\n", 0, offset)
+    return line, offset - previous_newline
 
 def decode_secretshield_matches(payload: str, source: str) -> list[Finding]:
-    """Convert the child process's value-free JSON into PromptFence findings."""
+    """Validate value-free child JSON and convert it into normalized findings."""
+    if len(payload.encode("utf-8")) > MAX_CHILD_OUTPUT_BYTES:
+        raise SecretShieldBackendError("SecretShield returned too much output.")
     try:
         rows = json.loads(payload)
-    except json.JSONDecodeError as error:
+    except (json.JSONDecodeError, UnicodeError) as error:
         raise SecretShieldBackendError("SecretShield returned invalid JSON.") from error
 
-    if not isinstance(rows, list):
+    if not isinstance(rows, list) or len(rows) > MAX_CHILD_FINDINGS:
         raise SecretShieldBackendError("SecretShield returned an unexpected result.")
 
     findings: list[Finding] = []
     for row in rows:
-        if not isinstance(row, dict):
+        if not isinstance(row, dict) or set(row) != {"start", "end", "kind"}:
             raise SecretShieldBackendError("SecretShield returned a malformed finding.")
-        start, end, kind = row.get("start"), row.get("end"), row.get("kind")
+        start, end, kind = row["start"], row["end"], row["kind"]
         if (
             isinstance(start, bool) or not isinstance(start, int)
             or isinstance(end, bool) or not isinstance(end, int)
-            or not isinstance(kind, str)
+            or not isinstance(kind, str) or kind not in _KIND_TITLES
             or start < 0 or end <= start or end > len(source)
         ):
-            raise SecretShieldBackendError("SecretShield returned invalid match offsets.")
+            raise SecretShieldBackendError("SecretShield returned invalid match metadata.")
 
-        title = _KIND_TITLES.get(kind, kind.replace("_", " ").title())
+        line, column = _line_column(source, start)
         is_entropy = kind == "high_entropy"
         findings.append(Finding(
             rule_id=f"secretshield.{kind}",
-            title=f"SecretShield: {title}",
+            title=f"SecretShield: {_KIND_TITLES[kind]}",
             category="credential",
             severity="MEDIUM" if is_entropy else "HIGH",
             explanation=(
@@ -107,12 +107,20 @@ def decode_secretshield_matches(payload: str, source: str) -> list[Finding]:
             start=start,
             end=end,
             masked_preview="[SecretShield match redacted]",
+            source=None,
+            line=line,
+            column=column,
+            engine="secretshield",
+            remediation="Review the credential, remove it from shared text, and rotate it if it may have been exposed.",
         ))
     return findings
 
-
 def scan_with_secretshield(source: str, timeout_seconds: int = 20) -> list[Finding]:
     """Run SecretShield's detector without importing it into this process."""
+    if len(source.encode("utf-8")) > MAX_COMBINED_INPUT_BYTES:
+        raise SecretShieldBackendError("Combined-engine input exceeds the 5 MiB limit.")
+    if not 1 <= timeout_seconds <= 120:
+        raise SecretShieldBackendError("SecretShield timeout must be between 1 and 120 seconds.")
     try:
         result = subprocess.run(
             [sys.executable, "-c", _SECRETShield_SCRIPT],
@@ -136,15 +144,28 @@ def scan_with_secretshield(source: str, timeout_seconds: int = 20) -> list[Findi
             'py -m pip install -e ".[secretshield]"'
         )
     if result.returncode != 0:
-        # Do not echo child stderr: it may contain implementation details.
         raise SecretShieldBackendError(
             f"SecretShield backend exited with status {result.returncode}."
         )
-
     return decode_secretshield_matches(result.stdout, source)
 
-
-def scan_combined(source: str) -> list[Finding]:
-    """Run PromptFence and SecretShield, then merge overlapping spans."""
-    combined = scan_text(source) + scan_with_secretshield(source)
-    return merge_findings(combined)
+def scan_combined(
+    source: str,
+    config: dict[str, object] | None = None,
+    source_path: str | None = None,
+) -> list[Finding]:
+    """Run both detectors and merge their overlapping findings."""
+    built_in = scan_text(source, config=config, source=source_path)
+    extra = scan_with_secretshield(source)
+    if source_path:
+        extra = [
+            Finding(
+                rule_id=item.rule_id, title=item.title, category=item.category,
+                severity=item.severity, explanation=item.explanation,
+                start=item.start, end=item.end, masked_preview=item.masked_preview,
+                source=source_path, line=item.line, column=item.column,
+                engine=item.engine, remediation=item.remediation,
+            )
+            for item in extra
+        ]
+    return merge_findings(built_in + extra)

@@ -2,6 +2,6 @@ Please help debug this deployment script.
 
 The staging service uses api_key = "example-secret-value-123".
 Contact the maintainer at dev-team@example.com.
-The test account phone number is +91 9876543210.
+The synthetic sample phone field is +91 0000000000.
 
 The error occurs after the database connection is opened.

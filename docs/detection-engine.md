@@ -2,59 +2,41 @@
 
 ## Rule model
 
-Each rule is metadata plus a compiled regular expression:
+Every built-in rule has a stable ID, title, category, severity, explanation, pattern, and remediation note. Rules that need to redact only part of a match use a named capture group. Findings record character offsets, masked previews, engine, source path, line, and column.
 
-- `rule_id`: stable machine-readable identifier
-- `title`: concise report label
-- `category`: credential or personal information
-- `severity`: initial review priority
-- `explanation`: why the match may matter
-- `pattern`: compiled Python regular expression
-- `secret_group`: optional named or numbered capture group containing only the sensitive value
+## Built-in rules
 
-The registry is explicit in `detector.py`. This makes the initial rules auditable and avoids hidden remote classification.
+| Rule ID | Intended signal | Default severity |
+| --- | --- | --- |
+| private_key_block | Complete PEM private-key block | HIGH |
+| private_key_header | Private-key header when a complete block is not available | HIGH |
+| github_token | Recognisable GitHub token prefixes | HIGH |
+| gitlab_token | GitLab personal access-token prefix | HIGH |
+| aws_access_key | AWS access-key ID shape | HIGH |
+| openai_style_key | Common AI-service-style sk- key shape | HIGH |
+| google_api_key | Google API-key shape | HIGH |
+| slack_token | Slack token prefixes | HIGH |
+| stripe_secret_key | Stripe live/test secret-key prefixes | HIGH |
+| npm_token | npm token prefix | HIGH |
+| jwt | Three-part JWT shape | HIGH |
+| bearer_token | Bearer authentication value | HIGH |
+| database_connection_string | Password portion of common database URI schemes | HIGH |
+| cloud_secret_assignment | AWS/Azure/client secret assignments | HIGH |
+| credential_assignment | Values assigned to token, password, secret, or API-key fields | HIGH |
+| email_address | Email-address shape | MEDIUM |
+| india_mobile | Likely Indian mobile number | MEDIUM |
+| ipv4_address | IPv4 address in logs or diagnostics | LOW |
 
-## Scan flow
+These are shape-based heuristics, not credential verification. For example, matching a GitHub-looking prefix does not prove that the value is valid, active, or accepted by GitHub. Some formats change over time, and unknown formats may not match.
 
-1. The CLI reads UTF-8 text from a file or standard input.
-2. The detector runs each configured expression over the same immutable string.
-3. Every match becomes a `Finding` with character offsets.
-4. The preview is masked before the finding is returned.
-5. Overlapping findings are merged into one redaction span.
-6. The CLI formats the findings and optionally writes a separate redacted copy.
+## Context and placeholders
 
-## Current rule coverage
+Assignment rules allow common identifier prefixes, quoted values, whitespace, and JSON/environment-style assignments. A narrow placeholder filter ignores a few exact values such as YOUR_API_KEY and change_me when they occur in credential assignments. It does not suppress every match containing words such as example or test.
 
-| Rule | What it attempts to identify |
-| --- | --- |
-| `private_key_header` | Common PEM private-key header |
-| `github_token` | Recognizable GitHub token prefixes |
-| `gitlab_token` | Recognizable GitLab personal access-token prefix |
-| `aws_access_key` | AWS access-key ID shape |
-| `openai_style_key` | AI-service-style API key shape |
-| `bearer_token` | Bearer token values |
-| `credential_assignment` | Values assigned to password/token/secret-like fields |
-| `email_address` | Email address shape |
-| `india_mobile` | Likely Indian mobile number |
+The exact-value allowlist is configurable and deliberately broad in effect: a listed value is suppressed wherever that exact value appears. Treat it as a security-sensitive exception.
 
-These are format heuristics, not validation. Matching an AWS key-shaped string does not prove that it is a real or active credential.
+## Test expectations
 
-## False positives and false negatives
+Each rule should have synthetic positive examples and harmless negative examples. The test suite also exercises overlap merging, Unicode-safe character offsets, line/column calculation, placeholders, reports, redaction, configuration, and file scanning.
 
-A regular expression can match an innocent example string (false positive) or miss an unfamiliar credential format (false negative). Context-sensitive rules, test fixtures, and user review are necessary. A scan with zero findings means only that no current rule matched.
-
-The tests include positive samples for supported formats and negative samples for short or unrelated strings. This is a starting point, not a comprehensive benchmark.
-
-## Engineering safeguards
-
-- Credential assignment rules capture only the value, so the report masks the sensitive portion rather than the field name.
-- Redaction applies spans right-to-left so earlier offsets remain valid.
-- The CLI rejects a redaction destination that resolves to the same path as its input.
-- Tests cover multiple matches and verify that source files are not overwritten.
-
-## Next improvements
-
-- Expand provider-specific patterns using documented formats and synthetic test fixtures.
-- Add a configurable rule registry and explicit allowlist mechanism.
-- Add confidence metadata only when it can be justified and tested.
-- Add property-based tests for offset and redaction invariants.
+Passing tests demonstrate the tested behavior only. They do not establish complete detection coverage. Entropy-based findings from the optional SecretShield engine are a separate heuristic and should be reviewed carefully.
