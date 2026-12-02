@@ -128,7 +128,7 @@ Scan added and modified files staged for the next Git commit:
 py -m promptfence scan-git .
 ```
 
-The staged scanner reads file contents from Git's index, so it checks what is actually staged rather than unstaged edits in the working tree. It skips deleted files, unsupported file types, symlinks, submodules, binary-looking files, and files above the configured size limit. An incomplete scan returns exit code 2; `--fail-on-findings` returns exit code 1 when findings are present.
+The staged scanner reads file contents from Git's index, so it checks what is actually staged rather than unstaged edits in the working tree. It skips deleted files, unsupported file types, symlinks, submodules, binary-looking files, and files above the configured size limit. An incomplete scan returns exit code 2; `--fail-on-findings` returns exit code 1 when findings are present. If no supported staged changes are found, the command reports that there was nothing to inspect rather than claiming the repository is clean.
 
 For machine-readable output or CI use:
 
