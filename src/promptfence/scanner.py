@@ -9,7 +9,6 @@ from pathlib import Path
 
 from .detector import Finding, scan_text
 
-
 DEFAULT_MAX_FILE_BYTES = 5 * 1024 * 1024
 MAX_DIRECTORY_ENTRIES = 5000
 SUPPORTED_SUFFIXES = {
