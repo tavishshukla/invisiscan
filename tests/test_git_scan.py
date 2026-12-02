@@ -76,9 +76,8 @@ class GitStagedScanTests(unittest.TestCase):
         self.assertIn("limit", result.issues[0].reason)
 
     def test_rejects_non_repository_path(self):
-        outside = self.root.parent / "promptfence-not-a-repository"
-        outside.mkdir()
-        result = scan_staged_changes(outside)
+        with tempfile.TemporaryDirectory() as outside:
+            result = scan_staged_changes(outside)
 
         self.assertEqual(result.files_scanned, 0)
         self.assertTrue(result.issues)
