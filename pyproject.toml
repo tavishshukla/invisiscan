@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "promptfence"
+name = "invisiscan"
 version = "0.1.0"
-description = "Local-first privacy scanning for text shared with AI tools"
+description = "Local-first security inspection for AI-assisted development"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
@@ -30,13 +30,13 @@ secretshield = ["secretshield>=0.13.2,<0.14"]
 dev = ["ruff>=0.6,<1"]
 
 [project.scripts]
-promptfence = "promptfence.cli:main"
+invisiscan = "invisiscan.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/tavishshukla/promptfence"
-Repository = "https://github.com/tavishshukla/promptfence"
-Issues = "https://github.com/tavishshukla/promptfence/issues"
-Changelog = "https://github.com/tavishshukla/promptfence/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/tavishshukla/invisiscan"
+Repository = "https://github.com/tavishshukla/invisiscan"
+Issues = "https://github.com/tavishshukla/invisiscan/issues"
+Changelog = "https://github.com/tavishshukla/invisiscan/blob/main/CHANGELOG.md"
 
 [tool.setuptools]
 package-dir = {"" = "src"}

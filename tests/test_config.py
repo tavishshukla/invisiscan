@@ -3,8 +3,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from promptfence.config import ConfigurationError, load_config, validate_config
-from promptfence.detector import scan_text
+from invisiscan.config import ConfigurationError, load_config, validate_config
+from invisiscan.detector import scan_text
 
 
 class ConfigurationTests(unittest.TestCase):
@@ -105,14 +105,14 @@ class ConfigurationTests(unittest.TestCase):
 
     def test_loads_utf8_json_file(self):
         with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "promptfence.json"
+            path = Path(folder) / "invisiscan.json"
             path.write_text(json.dumps({"rules": {"email_address": {"enabled": False}}}), encoding="utf-8")
             loaded = load_config(path)
         self.assertFalse(loaded["rules"]["email_address"]["enabled"])
 
     def test_rejects_invalid_json_file(self):
         with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "promptfence.json"
+            path = Path(folder) / "invisiscan.json"
             path.write_text("{invalid", encoding="utf-8")
             with self.assertRaises(ConfigurationError):
                 load_config(path)

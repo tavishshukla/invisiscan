@@ -1,4 +1,4 @@
-"""Strict JSON configuration loading for PromptFence."""
+"""Strict JSON configuration loading for InvisiScan."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ MAX_ALLOWLIST_VALUES = 1000
 MAX_CUSTOM_LITERALS = 100
 MAX_FILE_TYPES = 100
 _VALID_SEVERITIES = {"HIGH", "MEDIUM", "LOW"}
-_VALID_ENGINES = {"promptfence", "combined"}
+_VALID_ENGINES = {"invisiscan", "combined"}
 _BUILTIN_RULE_IDS = {rule.rule_id for rule in RULES}
 _CUSTOM_ID = re.compile(r"custom_[a-z0-9_]{1,48}\Z")
 _FILE_TYPE = re.compile(r"(?:\.[a-z0-9][a-z0-9_.+-]{0,15}|[a-z0-9][a-z0-9_.+-]{0,31})\Z")
@@ -45,7 +45,7 @@ def validate_config(raw: Any) -> dict[str, object]:
 
     engine = raw.get("engine")
     if engine is not None and (not isinstance(engine, str) or engine not in _VALID_ENGINES):
-        raise ConfigurationError("'engine' must be 'promptfence' or 'combined'.")
+        raise ConfigurationError("'engine' must be 'invisiscan' or 'combined'.")
 
     rules = raw.get("rules", {})
     if not isinstance(rules, dict):

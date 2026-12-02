@@ -2,18 +2,18 @@
 
 ## Goal
 
-Connect PromptFence's AI pre-sharing workflow to a broader credential detector while keeping repository scanning and runtime redaction as separate workflows.
+Connect InvisiScan's AI pre-sharing workflow to a broader credential detector while keeping repository scanning and runtime redaction as separate workflows.
 
-The initial integration is implemented and merged into PromptFence's `main` branch. It does not modify or merge code into Samarth Chugh's SecretShield repository.
+The initial integration is implemented and merged into InvisiScan's `main` branch. It does not modify or merge code into Samarth Chugh's SecretShield repository.
 
 ## What is implemented
 
-- PromptFence retains its built-in detection engine as the default.
-- `--engine combined` runs PromptFence's built-in rules and SecretShield's detector.
+- InvisiScan retains its built-in detection engine as the default.
+- `--engine combined` runs InvisiScan's built-in rules and SecretShield's detector.
 - SecretShield is an optional dependency, installed with `py -m pip install -e ".[secretshield]"`.
 - The adapter runs SecretShield in a short-lived child process because importing SecretShield enables process-wide stdout/stderr/logging wrappers.
 - The child receives input over stdin and returns only match offsets and rule kinds. Raw matched values are not serialized in the child response.
-- PromptFence validates offsets, normalizes findings, merges overlaps, and performs redaction itself.
+- InvisiScan validates offsets, normalizes findings, merges overlaps, and performs redaction itself.
 - Adapter parsing tests cover valid findings, entropy severity, malformed JSON, and invalid offsets.
 - CI has separate jobs for the dependency-free core and the optional combined backend. Both jobs passed on the integration pull request.
 
@@ -27,11 +27,11 @@ SecretShield's existing features remain in its own package and repository:
 - Auto-Fix and rotation guidance
 - GitHub Actions and SARIF output
 
-PromptFence does not reimplement these features. It uses SecretShield's detector as an additional source of findings for user-supplied text.
+InvisiScan does not reimplement these features. It uses SecretShield's detector as an additional source of findings for user-supplied text.
 
 ## Why the adapter uses a child process
 
-SecretShield's package import automatically enables runtime output protection. That is an intentional part of its API, but it would be an unwanted global side effect inside PromptFence. The adapter therefore starts a child interpreter, imports SecretShield there, disables its stream/logging hooks immediately, and calls its detector in isolation.
+SecretShield's package import automatically enables runtime output protection. That is an intentional part of its API, but it would be an unwanted global side effect inside InvisiScan. The adapter therefore starts a child interpreter, imports SecretShield there, disables its stream/logging hooks immediately, and calls its detector in isolation.
 
 The parent process never imports SecretShield. The child returns only offsets and rule kinds, not matched values. A timeout and strict offset validation guard the process boundary.
 
@@ -39,15 +39,15 @@ The parent process never imports SecretShield. The child returns only offsets an
 
 ```powershell
 py -m pip install -e ".[secretshield]"
-py -m promptfence scan examples/sample_prompt.txt --engine combined
-py -m promptfence scan examples/sample_prompt.txt --engine combined --redact-to redacted.txt
+py -m invisiscan scan examples/sample_prompt.txt --engine combined
+py -m invisiscan scan examples/sample_prompt.txt --engine combined --redact-to redacted.txt
 ```
 
 The default mode remains dependency-free:
 
 ```powershell
 py -m pip install -e .
-py -m promptfence scan examples/sample_prompt.txt
+py -m invisiscan scan examples/sample_prompt.txt
 ```
 
 ## License and attribution
@@ -62,4 +62,4 @@ SecretShield's repository declares the MIT License and its package metadata decl
 - Review timeout behavior and large-input performance.
 - Coordinate with Samarth before describing this as an official joint project or announcing a collaboration.
 
-This is a working optional detector integration in PromptFence. It is not an official merge of the two repositories or a claim of joint maintenance.
+This is a working optional detector integration in InvisiScan. It is not an official merge of the two repositories or a claim of joint maintenance.

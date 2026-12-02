@@ -15,7 +15,7 @@ Reduce accidental disclosure of recognisable credentials and some personal ident
 
 The scanner operates locally. It reads user-selected UTF-8 files or standard input. It does not transmit scanned content, call remote classification services, or use telemetry. Combined mode starts a local child Python process for the optional SecretShield detector.
 
-The child process is not a sandbox. It runs with the same operating-system permissions as the PromptFence process.
+The child process is not a sandbox. It runs with the same operating-system permissions as the InvisiScan process.
 
 ## In scope
 
@@ -48,4 +48,4 @@ The child process is not a sandbox. It runs with the same operating-system permi
 
 ## Safe-use statement
 
-PromptFence is a review aid, not a data-loss-prevention guarantee. A clean result means only that the selected rules did not match. Review findings and redacted files manually, use least-privilege credentials, and rotate a credential if it may already have been exposed.
+InvisiScan is a review aid, not a data-loss-prevention guarantee. A clean result means only that the selected rules did not match. Review findings and redacted files manually, use least-privilege credentials, and rotate a credential if it may already have been exposed.

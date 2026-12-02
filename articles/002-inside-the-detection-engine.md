@@ -1,8 +1,8 @@
-# Inside PromptFence: from regex match to redacted output
+# Inside InvisiScan: from regex match to redacted output
 
-*Technical note · PromptFence development*
+*Technical note · InvisiScan development*
 
-PromptFence is deliberately split into small modules. The command-line interface handles files and terminal output, the detector creates structured findings, the report module serializes those findings, and the redaction module transforms a copy of the input.
+InvisiScan is deliberately split into small modules. The command-line interface handles files and terminal output, the detector creates structured findings, the report module serializes those findings, and the redaction module transforms a copy of the input.
 
 ## 1. Rules are data
 
@@ -14,7 +14,7 @@ The detector records the start and end positions of the matched value in the ori
 
 ## 3. Redaction runs from right to left
 
-Replacing an early substring changes the positions of everything after it. PromptFence therefore applies replacements in descending offset order. Later replacements do not invalidate the offsets of earlier findings.
+Replacing an early substring changes the positions of everything after it. InvisiScan therefore applies replacements in descending offset order. Later replacements do not invalidate the offsets of earlier findings.
 
 The CLI also refuses to write the redacted output to the same resolved path as the input file. This guards against an easy-to-make mistake that could destroy the original text.
 
@@ -26,6 +26,6 @@ A passing test suite does not establish that the scanner catches every real secr
 
 ## Current boundaries
 
-PromptFence does not validate whether a credential is active, inspect browser traffic, monitor the clipboard automatically, or detect every kind of confidential information. Its rules are heuristics. A clean scan is not proof that a document is safe to share.
+InvisiScan does not validate whether a credential is active, inspect browser traffic, monitor the clipboard automatically, or detect every kind of confidential information. Its rules are heuristics. A clean scan is not proof that a document is safe to share.
 
 For implementation details, see [the detection-engine notes](../docs/detection-engine.md) and [the threat model](../docs/threat-model.md).

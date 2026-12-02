@@ -1,6 +1,6 @@
 # Changelog
 
-Notable changes to PromptFence are recorded here.
+Notable changes to InvisiScan are recorded here.
 
 ## Unreleased
 

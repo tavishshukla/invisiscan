@@ -5,10 +5,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from promptfence.cli import main
-from promptfence.detector import scan_text
-from promptfence.redaction import redact_text
-from promptfence.report import build_sarif_report, format_json_report
+from invisiscan.cli import main
+from invisiscan.detector import scan_text
+from invisiscan.redaction import redact_text
+from invisiscan.report import build_sarif_report, format_json_report
 
 
 class DetectorTests(unittest.TestCase):
@@ -93,7 +93,7 @@ class DetectorTests(unittest.TestCase):
         self.assertEqual(finding.source, "sample.env")
         self.assertEqual(finding.line, 2)
         self.assertEqual(finding.column, 9)
-        self.assertEqual(finding.engine, "promptfence")
+        self.assertEqual(finding.engine, "invisiscan")
         self.assertTrue(finding.remediation)
 
     def test_json_report_never_contains_raw_match(self):

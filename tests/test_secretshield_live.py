@@ -1,8 +1,8 @@
 import unittest
 from importlib.metadata import PackageNotFoundError, version
 
-from promptfence.detector import merge_findings, scan_text
-from promptfence.secretshield_adapter import scan_with_secretshield
+from invisiscan.detector import merge_findings, scan_text
+from invisiscan.secretshield_adapter import scan_with_secretshield
 
 try:
     version("secretshield")
@@ -13,7 +13,7 @@ except PackageNotFoundError:
 
 @unittest.skipUnless(
     SECRET_SHIELD_INSTALLED,
-    "install PromptFence with the [secretshield] extra to run live backend tests",
+    "install InvisiScan with the [secretshield] extra to run live backend tests",
 )
 class SecretShieldLiveIntegrationTests(unittest.TestCase):
     def test_secretshield_entropy_heuristic_detects_a_random_fixture(self):

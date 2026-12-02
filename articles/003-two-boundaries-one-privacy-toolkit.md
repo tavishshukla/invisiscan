@@ -1,6 +1,6 @@
 # Two places secrets leak: your codebase and your AI prompts
 
-*Technical article · PromptFence*
+*Technical article · InvisiScan*
 
 Developers have learned to treat credentials in source code as a security problem. API keys, passwords, access tokens, and private keys should not be committed to a repository. Secret scanners, pre-commit hooks, and CI checks help catch those mistakes before they spread.
 
@@ -20,7 +20,7 @@ Those controls are useful, but their scope matters. A Git hook sees the files an
 
 AI prompts often contain context that makes a question answerable: source snippets, logs, configuration, error output, and sample data. That context can also contain credentials or personal information.
 
-PromptFence focuses on this pre-sharing step. It scans text supplied by the user, reports pattern matches with explanations and masked previews, and can write a separate redacted copy. The current scanner is local-first: it does not send the supplied text to a remote scanning service.
+InvisiScan focuses on this pre-sharing step. It scans text supplied by the user, reports pattern matches with explanations and masked previews, and can write a separate redacted copy. The current scanner is local-first: it does not send the supplied text to a remote scanning service.
 
 It is intentionally a manual check, not a browser extension or network firewall. A clean scan only means that no configured rule matched. It does not prove that the text contains no sensitive information.
 
@@ -74,10 +74,10 @@ That is the foundation for a privacy toolkit that protects more than one boundar
 
 ## Project
 
-PromptFence is an early local-first prototype for scanning text before it is shared with AI services. It currently supports UTF-8 files and standard input, heuristic pattern rules, human-readable and JSON reports, and optional redacted output.
+InvisiScan is an early local-first prototype for scanning text before it is shared with AI services. It currently supports UTF-8 files and standard input, heuristic pattern rules, human-readable and JSON reports, and optional redacted output.
 
-- Source: https://github.com/tavishshukla/promptfence
-- Architecture: https://github.com/tavishshukla/promptfence/blob/main/docs/architecture.md
-- Threat model: https://github.com/tavishshukla/promptfence/blob/main/docs/threat-model.md
+- Source: https://github.com/tavishshukla/invisiscan
+- Architecture: https://github.com/tavishshukla/invisiscan/blob/main/docs/architecture.md
+- Threat model: https://github.com/tavishshukla/invisiscan/blob/main/docs/threat-model.md
 
 The project is experimental. Review findings manually and never treat a clean scan as proof that content is safe.

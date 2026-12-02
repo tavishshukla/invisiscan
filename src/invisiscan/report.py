@@ -23,7 +23,7 @@ def build_report(
         "no_patterns_found"
     )
     result: dict[str, object] = {
-        "product": "PromptFence",
+        "product": "InvisiScan",
         "version": __version__,
         "status": status,
         "summary": {"total_findings": len(findings), "by_severity": counts},
@@ -46,7 +46,7 @@ def format_text_report(
         "Status: no known patterns found"
     )
     lines = [
-        "PromptFence scan",
+        "InvisiScan scan",
         status_line,
         f"Findings: {len(findings)}",
     ]
@@ -131,7 +131,7 @@ def build_sarif_report(findings: list[Finding]) -> dict[str, object]:
         "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
         "version": "2.1.0",
         "runs": [{
-            "tool": {"driver": {"name": "PromptFence", "version": __version__, "rules": rules}},
+            "tool": {"driver": {"name": "InvisiScan", "version": __version__, "rules": rules}},
             "results": results,
         }],
     }

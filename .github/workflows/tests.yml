@@ -59,3 +59,19 @@ jobs:
         run: ruff check src tests
       - name: Run unit and integration tests
         run: python -m unittest discover -s tests -v
+
+  vscode-extension:
+    name: vscode extension / node 20
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: vscode-extension
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install extension dependencies
+        run: npm install --no-audit --no-fund
+      - name: Compile extension
+        run: npm run compile

@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from promptfence.git_scan import scan_staged_changes
+from invisiscan.git_scan import scan_staged_changes
 
 
 @unittest.skipUnless(shutil.which("git"), "Git is required for staged-scan tests")
@@ -13,8 +13,8 @@ class GitStagedScanTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.root = Path(self.temporary.name)
         self._git("init", "--quiet")
-        self._git("config", "user.name", "PromptFence Tests")
-        self._git("config", "user.email", "promptfence-tests@example.invalid")
+        self._git("config", "user.name", "InvisiScan Tests")
+        self._git("config", "user.email", "invisiscan-tests@example.invalid")
 
     def tearDown(self):
         self.temporary.cleanup()

@@ -33,7 +33,7 @@ class Finding:
     source: str | None = None
     line: int | None = None
     column: int | None = None
-    engine: str = "promptfence"
+    engine: str = "invisiscan"
     remediation: str = "Review the value and replace it with a safe placeholder before sharing."
 
     def to_dict(self) -> dict[str, object]:
@@ -203,7 +203,7 @@ def scan_text(
             findings.append(Finding(
                 rule_id=rule.rule_id, title=rule.title, category=rule.category,
                 severity=severity, explanation=rule.explanation, start=start, end=end,
-                masked_preview=_masked(value), source=source, engine="promptfence",
+                masked_preview=_masked(value), source=source, engine="invisiscan",
                 remediation=rule.remediation,
             ))
 
@@ -225,7 +225,7 @@ def scan_text(
                         category=custom["category"], severity=custom["severity"],
                         explanation=custom["explanation"], start=start, end=end,
                         masked_preview=_masked(value), source=source,
-                        engine="promptfence-custom",
+                        engine="invisiscan-custom",
                         remediation=custom.get("remediation", "Remove this value or replace it with a safe example."),
                     ))
                 cursor = end

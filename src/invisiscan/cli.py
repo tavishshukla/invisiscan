@@ -1,4 +1,4 @@
-"""Command-line interface for PromptFence."""
+"""Command-line interface for InvisiScan."""
 
 from __future__ import annotations
 
@@ -84,7 +84,7 @@ def _write_redacted(destination: Path, text: str, overwrite: bool) -> None:
     try:
         with tempfile.NamedTemporaryFile(
             mode="w", encoding="utf-8", newline="",
-            prefix=".promptfence-", suffix=".tmp",
+            prefix=".invisiscan-", suffix=".tmp",
             dir=destination.parent, delete=False,
         ) as handle:
             temporary_name = handle.name
@@ -101,7 +101,7 @@ def _write_redacted(destination: Path, text: str, overwrite: bool) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="promptfence",
+        prog="invisiscan",
         description="Scan text locally for likely secrets and personal information.",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -112,7 +112,7 @@ def build_parser() -> argparse.ArgumentParser:
     scan_parser.add_argument("--redact-to", metavar="PATH", help="write a redacted copy (file/stdin only)")
     scan_parser.add_argument("--overwrite", action="store_true", help="allow replacing an existing redacted output file")
     scan_parser.add_argument(
-        "--engine", choices=("promptfence", "combined"), default=None,
+        "--engine", choices=("invisiscan", "combined"), default=None,
         help="select the built-in or optional combined detector (config/default if omitted)",
     )
     scan_parser.add_argument("--config", metavar="PATH", help="load a validated JSON configuration file")
@@ -147,7 +147,7 @@ def main(argv: list[str] | None = None) -> int:
         try:
             config = load_config(args.config) if args.config else None
         except ConfigurationError as error:
-            print(f"PromptFence: invalid configuration: {error}", file=sys.stderr)
+            print(f"InvisiScan: invalid configuration: {error}", file=sys.stderr)
             return 2
         result = scan_staged_changes(
             args.repository, config=config, max_file_bytes=args.max_file_bytes,
@@ -174,18 +174,18 @@ def main(argv: list[str] | None = None) -> int:
     try:
         config = load_config(args.config) if args.config else None
     except ConfigurationError as error:
-        print(f"PromptFence: invalid configuration: {error}", file=sys.stderr)
+        print(f"InvisiScan: invalid configuration: {error}", file=sys.stderr)
         return 2
     configured_engine = config.get("engine") if config else None
-    engine = args.engine or configured_engine or "promptfence"
+    engine = args.engine or configured_engine or "invisiscan"
 
     source_path = None if args.source == "-" else Path(args.source)
     destination = Path(args.redact_to) if args.redact_to else None
     if destination is not None and source_path is not None and source_path.is_dir():
-        print("PromptFence: --redact-to currently supports a single file or stdin, not a directory.", file=sys.stderr)
+        print("InvisiScan: --redact-to currently supports a single file or stdin, not a directory.", file=sys.stderr)
         return 2
     if destination is not None and _same_file(source_path, destination):
-        print("PromptFence: redacted output must not overwrite the source file.", file=sys.stderr)
+        print("InvisiScan: redacted output must not overwrite the source file.", file=sys.stderr)
         return 2
     if args.overwrite and destination is None:
         parser.error("--overwrite requires --redact-to")
@@ -196,7 +196,7 @@ def main(argv: list[str] | None = None) -> int:
             original = _read_stdin(args.max_file_bytes)
             findings = _scan_source_text(original, "<stdin>", engine, config)
         except (OSError, UnicodeError, ValueError, SecretShieldUnavailable, SecretShieldBackendError) as error:
-            print(f"PromptFence: input or detection failed: {error}", file=sys.stderr)
+            print(f"InvisiScan: input or detection failed: {error}", file=sys.stderr)
             return 2
         result = ScanResult(findings=findings, files_scanned=1)
     elif destination is not None and source_path is not None and source_path.is_file():
@@ -204,7 +204,7 @@ def main(argv: list[str] | None = None) -> int:
             original = read_text_file(source_path, args.max_file_bytes)
             findings = _scan_source_text(original, str(source_path), engine, config)
         except (OSError, UnicodeError, ValueError, SecretShieldUnavailable, SecretShieldBackendError) as error:
-            print(f"PromptFence: input or detection failed: {error}", file=sys.stderr)
+            print(f"InvisiScan: input or detection failed: {error}", file=sys.stderr)
             return 2
         result = ScanResult(findings=findings, files_scanned=1)
     else:
@@ -229,15 +229,15 @@ def main(argv: list[str] | None = None) -> int:
 
     if destination is not None:
         if result.issues:
-            print("PromptFence: redaction skipped because the scan was incomplete.", file=sys.stderr)
+            print("InvisiScan: redaction skipped because the scan was incomplete.", file=sys.stderr)
             return 2
         if original is None:
-            print("PromptFence: redacted source text is unavailable.", file=sys.stderr)
+            print("InvisiScan: redacted source text is unavailable.", file=sys.stderr)
             return 2
         try:
             _write_redacted(destination, redact_text(original, findings), args.overwrite)
         except ValueError as error:
-            print(f"PromptFence: {error}", file=sys.stderr)
+            print(f"InvisiScan: {error}", file=sys.stderr)
             return 2
         confirmation_stream = sys.stderr if args.json or args.sarif else sys.stdout
         print(f"\nRedacted copy written to: {destination}", file=confirmation_stream)

@@ -16,4 +16,4 @@ Do not send passwords, access tokens, private keys, phone numbers, school detail
 
 Relevant reports include secret disclosure in reports/logs, unsafe file writes, symlink/path handling, regex denial-of-service risks, child-process boundary failures, configuration validation bypasses, and unexpected network transmission.
 
-PromptFence is experimental. Its detection rules are not a guarantee that text is safe to share.
+InvisiScan is experimental. Its detection rules are not a guarantee that text is safe to share.
