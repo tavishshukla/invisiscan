@@ -40,7 +40,7 @@ export function activate(context: vscode.ExtensionContext): void {
         void vscode.window.showInformationMessage("PromptFence: select the text you want to inspect.");
         return;
       }
-      await scanText(editor.document, editor.document.getText(selection), "selection", diagnostics, output);
+      await scanText(editor.document, editor.document.getText(selection), "selection", diagnostics, output, editor.document.offsetAt(selection.start));
     }),
     vscode.commands.registerCommand("promptfence.scanDocument", async () => {
       const editor = vscode.window.activeTextEditor;
@@ -48,7 +48,7 @@ export function activate(context: vscode.ExtensionContext): void {
         void vscode.window.showInformationMessage("PromptFence: open a text editor first.");
         return;
       }
-      await scanText(editor.document, editor.document.getText(), "document", diagnostics, output);
+      await scanText(editor.document, editor.document.getText(), "document", diagnostics, output, 0);
     }),
     vscode.commands.registerCommand("promptfence.clearDiagnostics", () => {
       diagnostics.clear();
@@ -62,7 +62,8 @@ async function scanText(
   text: string,
   scope: "selection" | "document",
   diagnostics: vscode.DiagnosticCollection,
-  output: vscode.OutputChannel
+  output: vscode.OutputChannel,
+  baseOffset: number
 ): Promise<void> {
   const config = vscode.workspace.getConfiguration("promptfence");
   const executable = config.get<string>("executable", "promptfence");
@@ -116,7 +117,7 @@ async function scanText(
       const items: vscode.Diagnostic[] = findings.map((finding) => {
         const start = Math.max(0, Math.min(finding.start, text.length));
         const end = Math.max(start, Math.min(finding.end, text.length));
-        const range = rangeForInput(document, text, start, end, scope);
+        const range = rangeForInput(document, start, end, baseOffset);
         const severity = finding.severity === "HIGH"
           ? vscode.DiagnosticSeverity.Error
           : finding.severity === "MEDIUM"
@@ -173,20 +174,10 @@ async function scanText(
 
 function rangeForInput(
   document: vscode.TextDocument,
-  scannedText: string,
   start: number,
   end: number,
-  scope: "selection" | "document"
+  baseOffset: number
 ): vscode.Range {
-  if (scope === "document") {
-    return new vscode.Range(document.positionAt(start), document.positionAt(end));
-  }
-  // Selection text may start mid-line; map offsets back onto the original document.
-  const editor = vscode.window.activeTextEditor;
-  if (!editor || editor.document.uri.toString() !== document.uri.toString()) {
-    return new vscode.Range(document.positionAt(0), document.positionAt(0));
-  }
-  const baseOffset = document.offsetAt(editor.selection.start);
   return new vscode.Range(
     document.positionAt(baseOffset + start),
     document.positionAt(baseOffset + end)

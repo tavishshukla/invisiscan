@@ -177,3 +177,7 @@ The integration is provided through a separate optional package dependency and a
 ## License
 
 PromptFence is licensed under the MIT License. See [LICENSE](LICENSE). Third-party components retain their respective licences; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Visual Studio Code
+
+An initial VS Code extension is available in [vscode-extension/](vscode-extension/). It can scan selected text or the active editor using the local PromptFence CLI and show findings as editor diagnostics. It does not upload content or modify the document. See the [extension guide](docs/vscode-extension.md). This integration is currently source-preview quality and is not yet published to the VS Code Marketplace.
