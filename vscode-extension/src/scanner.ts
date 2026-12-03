@@ -70,7 +70,7 @@ export function scanLocalText(text: string): Finding[] {
     rule.pattern.lastIndex = 0;
     for (const match of text.matchAll(rule.pattern)) {
       const group = rule.group ?? 0;
-      const value = match[group] ?? "";
+      const value = Array.from(match)[group] ?? "";
       const relative = match[0].indexOf(value);
       const start = (match.index ?? 0) + Math.max(0, relative);
       const end = start + value.length;
