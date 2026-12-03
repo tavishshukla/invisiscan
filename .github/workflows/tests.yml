@@ -70,8 +70,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Install extension dependencies
         run: npm install --no-audit --no-fund
       - name: Compile extension
         run: npm run compile
+      - name: Verify Marketplace package
+        run: npx --yes @vscode/vsce@4.0.2 package
