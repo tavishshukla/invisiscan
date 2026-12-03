@@ -1,24 +1,52 @@
 {
   "name": "invisiscan",
   "displayName": "InvisiScan",
-  "description": "Scan selected text and editor contents locally for likely secrets and personal information.",
+  "description": "Scan code locally for likely secrets and personal information before sharing with AI tools.",
   "version": "0.1.0",
-  "publisher": "tavishshukla",
+  "publisher": "txvish",
   "license": "MIT",
-  "engines": { "vscode": "^1.85.0" },
-  "categories": ["Other", "Linters", "Programming Languages"],
-  "keywords": ["security", "privacy", "secrets", "ai", "prompt", "scanner"],
-  "activationEvents": ["onStartupFinished"],
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Linters",
+    "Programming Languages"
+  ],
+  "keywords": [
+    "security",
+    "privacy",
+    "secrets",
+    "ai",
+    "developer-tools",
+    "scanner"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "main": "./out/extension.js",
   "contributes": {
     "commands": [
-      { "command": "invisiscan.scanSelection", "title": "InvisiScan: Scan Selected Text" },
-      { "command": "invisiscan.scanDocument", "title": "InvisiScan: Scan Active Editor" },
-      { "command": "invisiscan.clearDiagnostics", "title": "InvisiScan: Clear Findings" }
+      {
+        "command": "invisiscan.scanSelection",
+        "title": "InvisiScan: Scan Selected Text"
+      },
+      {
+        "command": "invisiscan.scanDocument",
+        "title": "InvisiScan: Scan Active Editor"
+      },
+      {
+        "command": "invisiscan.clearDiagnostics",
+        "title": "InvisiScan: Clear Findings"
+      }
     ],
     "menus": {
       "editor/context": [
-        { "command": "invisiscan.scanSelection", "when": "editorHasSelection", "group": "navigation" }
+        {
+          "command": "invisiscan.scanSelection",
+          "when": "editorHasSelection",
+          "group": "navigation"
+        }
       ]
     },
     "configuration": {
@@ -31,14 +59,17 @@
         },
         "invisiscan.engine": {
           "type": "string",
-          "enum": ["invisiscan", "combined"],
+          "enum": [
+            "invisiscan",
+            "combined"
+          ],
           "default": "invisiscan",
           "description": "Detection engine. The combined engine requires the optional SecretShield dependency."
         },
         "invisiscan.configPath": {
           "type": "string",
           "default": "",
-          "description": "Optional path to a InvisiScan JSON configuration file."
+          "description": "Optional path to an InvisiScan JSON configuration file."
         },
         "invisiscan.maxInputBytes": {
           "type": "number",
@@ -59,5 +90,14 @@
     "@types/node": "^20.11.0",
     "@types/vscode": "^1.85.0",
     "typescript": "^5.3.3"
+  },
+  "author": "Tavish Shukla",
+  "homepage": "https://github.com/tavishshukla/invisiscan#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tavishshukla/invisiscan.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tavishshukla/invisiscan/issues"
   }
 }
