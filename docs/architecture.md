@@ -29,7 +29,8 @@ file / stdin / directory
 - **cli.py** parses options, loads configuration, chooses input/output adapters, and maps outcomes to exit codes.
 - **scanner.py** reads bounded UTF-8 files, walks directories without following symlinks, skips unsupported/binary files, and annotates findings with source paths.
 - **config.py** validates a small JSON configuration schema before the detector uses it.
-- **detector.py** owns built-in rules, literal custom rules, finding records, location metadata, and deterministic overlap merging.
+- **registry.py** loads the shared rules.json registry and groups rules into credential, personal-information, and network-identifier modules.
+- **detector.py** runs built-in modules and custom literal rules, locates findings, and merges overlapping spans.
 - **secretshield_adapter.py** invokes the optional SecretShield detector in a child process and validates its value-free JSON response.
 - **report.py** serializes findings as text, JSON, or SARIF 2.1.0.
 - **redaction.py** consumes character offsets and produces a new string.
@@ -44,7 +45,7 @@ The child is invoked with an argument list, not a shell command, and has a timeo
 
 ## Finding model
 
-A finding contains a stable rule ID, title, category, severity, explanation, character offsets, masked preview, engine, optional source path, line/column, and remediation guidance. Offsets refer to the original Python string.
+A finding contains a stable rule ID, title, category, severity, heuristic confidence, explanation, start and end offsets, redacted evidence, engine, source, line and column, and remediation guidance. CLI offsets count Python string characters. Extension offsets count UTF-16 code units for compatibility with VS Code ranges.
 
 ## Detection and redaction
 
@@ -53,3 +54,7 @@ Built-in expressions are fixed and reviewed in source. User-provided custom rule
 ## Deliberate limits
 
 Regex and literal detection are heuristics. They do not validate whether a credential is active, and they cannot identify every sensitive value. Directory scans are bounded by file size and file count. Redaction is not syntax-aware and does not validate structured output. A clean scan is not proof that content is safe to share.
+
+## Extension execution
+
+The extension copies the same registry into its build output. Resource-scoped settings use the same rule IDs and enabled/severity override keys as the CLI configuration. The workspace adapter streams bounded UTF-8 inputs and the worker thread executes pattern matching and enforces a per-file deadline. Filesystem notifications queue changed paths after the first full workspace scan. Workspace diagnostics replace prior results for each URI, while open editors show their current in-memory results.

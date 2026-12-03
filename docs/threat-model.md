@@ -13,7 +13,7 @@ Reduce accidental disclosure of recognisable credentials and some personal ident
 
 ## Trust boundaries
 
-The scanner operates locally. It reads user-selected UTF-8 files or standard input. It does not transmit scanned content, call remote classification services, or use telemetry. Combined mode starts a local child Python process for the optional SecretShield detector.
+The scanner operates locally. The CLI reads selected UTF-8 files or standard input. The extension reads open editor text and can scan a user's workspace files on request. It does not transmit scanned content, call remote classification services, or use telemetry. Combined mode starts a local child Python process for the optional SecretShield detector.
 
 The child process is not a sandbox. It runs with the same operating-system permissions as the InvisiScan process.
 
@@ -42,7 +42,7 @@ The child process is not a sandbox. It runs with the same operating-system permi
 | Redaction shifts offsets | Findings are merged and replacements run right-to-left | Syntax may be altered; structured output is not parsed |
 | Source file is overwritten | Separate output, exclusive create by default, explicit overwrite option | User can intentionally replace an unrelated destination |
 | Directory contains a symlink or binary file | Symlinks are skipped; binary markers and UTF-8 decoding are checked | File-system changes can still occur during scanning |
-| Large input consumes excessive resources | Per-file and directory file-count limits; optional child timeout | Regex matching and child output still require ongoing review |
+| Large input consumes excessive resources | Per-file limits, a CLI directory-entry limit, and an extension worker timeout | Skipped or failed inputs may need separate review |
 | Optional package changes process-global streams | SecretShield runs in a child interpreter | The child is not sandboxed and shares user permissions |
 | User mistakes a clean result for proof | Reports carry an explicit disclaimer and errors use non-zero exit codes | User may still over-trust a heuristic result |
 

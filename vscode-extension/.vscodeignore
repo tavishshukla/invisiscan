@@ -1,7 +1,7 @@
 .vscode/**
 src/**
+test/**
+copy-rules.cjs
 tsconfig.json
-node_modules/**
 **/*.map
-**/*.ts
-!out/**
+.gitignore

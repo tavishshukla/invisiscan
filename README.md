@@ -58,7 +58,7 @@ SecretShield project: [github.com/Sam3360/secretshield](https://github.com/Sam33
 - Read-only staged-change scanning that inspects the exact staged blob rather than potentially different working-tree contents.
 - Pattern rules for private-key headers, GitHub and GitLab token shapes, AWS access-key IDs, AI-service-style keys, bearer tokens, credential assignments, email addresses, and likely Indian mobile numbers.
 - Optional combined detection using SecretShield's known-format and entropy-based rules.
-- Structured findings with rule IDs, categories, severity, explanations, character offsets, and masked previews.
+- Structured findings with rule IDs, categories, severity, confidence, source locations, explanations, remediation, and fully redacted evidence.
 - Overlap merging and right-to-left redaction.
 - Protection against accidentally overwriting the input file with redacted output.
 - Human-readable and JSON reports.
@@ -180,6 +180,6 @@ InvisiScan is licensed under the MIT License. See [LICENSE](LICENSE). Third-part
 
 ## Visual Studio Code
 
-The standalone **InvisiScan for Visual Studio Code** extension is published on the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=txvish.invisiscan). It has its own local TypeScript scanner, so Python, pip, and the separate CLI are not required to use the extension.
+**InvisiScan for Visual Studio Code** runs locally without Python, Git, or a separate CLI. The 0.4.0 source adds **InvisiScan: Scan Workspace**, multi-root scans, incremental updates, .gitignore support, file limits, and cancellable progress. The extension and CLI share the built-in rule registry. See the [extension guide](docs/vscode-extension.md) and [Marketplace listing](https://marketplace.visualstudio.com/items?itemName=txvish.invisiscan).
 
-It scans selected text or the active editor when you invoke a command, then displays findings as editor diagnostics. Scanned content stays local; the extension does not monitor the clipboard, intercept AI requests, or modify editor contents. See the [extension guide](docs/vscode-extension.md) for usage, privacy details, and limitations.
+Findings appear in the Problems panel for open and closed files. Scanning runs locally in memory.

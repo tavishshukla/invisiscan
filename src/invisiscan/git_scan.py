@@ -6,8 +6,7 @@ import os
 import subprocess
 from pathlib import Path, PurePosixPath
 
-from .detector import scan_text
-from .scanner import DEFAULT_MAX_FILE_BYTES, ScanIssue, ScanResult, _is_supported
+from .scanner import DEFAULT_MAX_FILE_BYTES, ScanIssue, ScanResult, _is_supported, scan_source_text
 
 MAX_STAGED_FILES = 1000
 GIT_COMMAND_TIMEOUT_SECONDS = 15
@@ -72,13 +71,15 @@ def scan_staged_changes(
         ))
         staged_paths = staged_paths[:MAX_STAGED_FILES]
 
+    configured_types = config.get("file_types") if config else None
+    engine = (config or {}).get("engine") or "invisiscan"
     for relative in staged_paths:
         path_parts = PurePosixPath(relative)
         if path_parts.is_absolute() or ".." in path_parts.parts:
             result.files_skipped += 1
             result.issues.append(ScanIssue(relative, "unsafe staged path was skipped"))
             continue
-        if not _is_supported(Path(relative)):
+        if not _is_supported(Path(relative), configured_types):
             result.files_skipped += 1
             continue
 
@@ -89,22 +90,24 @@ def scan_staged_changes(
                 raise ValueError("Git could not inspect the staged file mode")
             index_entry = index_result.stdout.split(b"\x00", 1)[0]
             metadata = index_entry.split(b"\t", 1)[0].split()
-            if not metadata:
+            if len(metadata) != 3 or metadata[2] != b"0":
                 raise ValueError("staged file entry was unavailable")
-            mode = metadata[0]
+            mode, object_id, _stage = metadata
             if mode not in {b"100644", b"100755"}:
                 result.files_skipped += 1
                 result.issues.append(ScanIssue(relative, "non-regular staged file was skipped"))
                 continue
 
-            size_result = _git(root, "cat-file", "-s", f":./{relative}")
+            # Size and content must refer to the same immutable staged blob.
+            blob = object_id.decode("ascii")
+            size_result = _git(root, "cat-file", "-s", blob)
             if size_result.returncode != 0:
                 raise ValueError("staged file content could not be read")
             size = int(size_result.stdout.strip())
             if size > max_file_bytes:
                 raise ValueError(f"staged file exceeds the {max_file_bytes}-byte limit")
 
-            content_result = _git(root, "cat-file", "blob", f":./{relative}")
+            content_result = _git(root, "cat-file", "blob", blob)
             if content_result.returncode != 0:
                 raise ValueError("staged file content could not be read")
             data = content_result.stdout
@@ -134,7 +137,12 @@ def scan_staged_changes(
             result.issues.append(ScanIssue(relative, "staged file is not valid UTF-8"))
             continue
 
+        try:
+            result.findings.extend(scan_source_text(text, relative, engine, config))
+        except (ValueError, RuntimeError):
+            result.files_skipped += 1
+            result.issues.append(ScanIssue(relative, "detection engine failed; this file was not reported clean"))
+            continue
         result.files_scanned += 1
-        result.findings.extend(scan_text(text, config=config, source=relative))
 
     return result

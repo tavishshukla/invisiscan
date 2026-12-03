@@ -30,8 +30,8 @@ jobs:
         with:
           node-version: 22
       - name: Install extension dependencies
-        run: npm install --no-audit --no-fund
-      - name: Compile extension
-        run: npm run compile
+        run: npm ci --no-audit --no-fund
+      - name: Run extension tests
+        run: npm test
       - name: Publish through Marketplace Trusted Publishing
         run: npx --yes @vscode/vsce@4.1.1 publish --oidc

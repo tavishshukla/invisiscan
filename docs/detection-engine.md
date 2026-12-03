@@ -2,7 +2,9 @@
 
 ## Rule model
 
-Every built-in rule has a stable ID, title, category, severity, explanation, pattern, and remediation note. Rules that need to redact only part of a match use a named capture group. Findings record character offsets, masked previews, engine, source path, line, and column.
+The CLI and extension load the same built-in registry. Each rule has a stable ID, title, category, severity, confidence, explanation, pattern, and remediation note. Rules that match surrounding context use a capture group to locate the sensitive span. Findings record source locations and fully redacted evidence. Confidence describes how indicative the pattern is, while severity reflects the impact of the match type. Neither score verifies a credential.
+
+The CLI modules configuration and the invisiscan.modules extension setting both accept credential, personal information, and network identifier as category keys. Set the value to false to disable that category. Disabling credential in the CLI also suppresses the credential-only SecretShield backend.
 
 ## Built-in rules
 

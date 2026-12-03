@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- Added Scan Workspace with cancellable progress, multi-root support, and Problems entries for closed files.
+- Added incremental create, edit, and delete handling after the initial workspace scan.
+- Added root and nested .gitignore support, root-relative exclusion globs, and per-rule overrides.
+- Shared detection rules with the Python CLI and moved matching to a local worker thread.
+
 ## 0.3.0
 
 - Automatically scan open text documents when opened.

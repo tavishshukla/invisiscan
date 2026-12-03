@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- Shared built-in rule registry for the CLI and VS Code extension, with confidence and fully redacted evidence in normalized findings.
+- Added cancellable workspace scans, multi-root support, ignore handling, dynamic file limits, and incremental filesystem updates to the extension.
+- Kept the optional Python SecretShield backend and included confidence and end locations in its normalized findings.
+
 Notable changes to InvisiScan are recorded here.
 
 ## Unreleased

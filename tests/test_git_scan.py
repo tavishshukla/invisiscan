@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from invisiscan.config import validate_config
 from invisiscan.git_scan import scan_staged_changes
 
 
@@ -38,6 +39,17 @@ class GitStagedScanTests(unittest.TestCase):
         self.assertTrue(any(item.rule_id == "credential_assignment" for item in result.findings))
         self.assertEqual(result.findings[0].source, ".env")
         self.assertNotIn("stagedsecretvalue123", result.findings[0].masked_preview)
+
+    def test_staged_scan_uses_configured_file_types(self):
+        source = self.root / "sample.custom"
+        source.write_text("API_KEY=stagedsecretvalue123", encoding="utf-8")
+        self._git("add", source.name)
+        config = validate_config({"file_types": [".custom"]})
+
+        result = scan_staged_changes(self.root, config=config)
+
+        self.assertEqual(result.files_scanned, 1)
+        self.assertEqual(result.findings[0].rule_id, "credential_assignment")
 
     def test_unstaged_only_changes_are_not_scanned(self):
         source = self.root / ".env"

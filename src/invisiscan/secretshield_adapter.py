@@ -5,8 +5,9 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+from dataclasses import replace
 
-from .detector import Finding, merge_findings, scan_text
+from .detector import Finding, locate_findings, merge_findings, module_enabled, scan_text
 
 MAX_COMBINED_INPUT_BYTES = 5 * 1024 * 1024
 MAX_CHILD_OUTPUT_BYTES = 8 * 1024 * 1024
@@ -62,11 +63,6 @@ _KIND_TITLES = {
     "discord_webhook_url": "Discord webhook URL",
 }
 
-def _line_column(source: str, offset: int) -> tuple[int, int]:
-    line = source.count("\n", 0, offset) + 1
-    previous_newline = source.rfind("\n", 0, offset)
-    return line, offset - previous_newline
-
 def decode_secretshield_matches(payload: str, source: str) -> list[Finding]:
     """Validate value-free child JSON and convert it into normalized findings."""
     if len(payload.encode("utf-8")) > MAX_CHILD_OUTPUT_BYTES:
@@ -92,7 +88,6 @@ def decode_secretshield_matches(payload: str, source: str) -> list[Finding]:
         ):
             raise SecretShieldBackendError("SecretShield returned invalid match metadata.")
 
-        line, column = _line_column(source, start)
         is_entropy = kind == "high_entropy"
         findings.append(Finding(
             rule_id=f"secretshield.{kind}",
@@ -108,12 +103,11 @@ def decode_secretshield_matches(payload: str, source: str) -> list[Finding]:
             end=end,
             masked_preview="[SecretShield match redacted]",
             source=None,
-            line=line,
-            column=column,
+            confidence="LOW" if is_entropy else "MEDIUM",
             engine="secretshield",
             remediation="Review the credential, remove it from shared text, and rotate it if it may have been exposed.",
         ))
-    return findings
+    return locate_findings(source, findings)
 
 def scan_with_secretshield(source: str, timeout_seconds: int = 20) -> list[Finding]:
     """Run SecretShield's detector without importing it into this process."""
@@ -156,16 +150,9 @@ def scan_combined(
 ) -> list[Finding]:
     """Run both detectors and merge their overlapping findings."""
     built_in = scan_text(source, config=config, source=source_path)
+    if not module_enabled(config, "credential"):
+        return built_in
     extra = scan_with_secretshield(source)
     if source_path:
-        extra = [
-            Finding(
-                rule_id=item.rule_id, title=item.title, category=item.category,
-                severity=item.severity, explanation=item.explanation,
-                start=item.start, end=item.end, masked_preview=item.masked_preview,
-                source=source_path, line=item.line, column=item.column,
-                engine=item.engine, remediation=item.remediation,
-            )
-            for item in extra
-        ]
+        extra = [replace(item, source=source_path) for item in extra]
     return merge_findings(built_in + extra)

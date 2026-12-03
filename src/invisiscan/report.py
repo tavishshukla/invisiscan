@@ -64,6 +64,7 @@ def format_text_report(
         lines.extend([
             "",
             f"[{finding.severity}] {finding.title} ({finding.rule_id})",
+            f"  Confidence: {finding.confidence}",
             f"  Why: {finding.explanation}",
             f"  Match: {finding.masked_preview}",
             f"  Engine: {finding.engine}",
@@ -115,6 +116,7 @@ def build_sarif_report(findings: list[Finding]) -> dict[str, object]:
             "properties": {
                 "category": finding.category,
                 "severity": finding.severity,
+                "confidence": finding.confidence,
                 "engine": finding.engine,
                 "maskedPreview": finding.masked_preview,
                 "remediation": finding.remediation,
@@ -123,7 +125,10 @@ def build_sarif_report(findings: list[Finding]) -> dict[str, object]:
         if finding.source:
             physical: dict[str, object] = {"artifactLocation": {"uri": finding.source.replace("\\", "/")}}
             if finding.line is not None:
-                physical["region"] = {"startLine": finding.line, "startColumn": finding.column or 1}
+                region = {"startLine": finding.line, "startColumn": finding.column or 1}
+                if finding.end_line is not None and finding.end_column is not None:
+                    region.update(endLine=finding.end_line, endColumn=finding.end_column)
+                physical["region"] = region
             result["locations"] = [{"physicalLocation": physical}]
         results.append(result)
 

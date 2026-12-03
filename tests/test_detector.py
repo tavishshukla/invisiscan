@@ -87,6 +87,19 @@ class DetectorTests(unittest.TestCase):
     def test_short_or_invalid_token_shapes_do_not_match(self):
         self.assertEqual(scan_text("ghp_short sk-not-a-real-key AKIA123"), [])
 
+    def test_reports_confidence_and_fully_masks_personal_information(self):
+        text = "postgres://user:syntheticvalue@host.example followed by user@private.example"
+        findings = scan_text(text, source="sample.txt")
+        self.assertEqual([item.rule_id for item in findings], [
+            "database_connection_string", "email_address",
+        ])
+        email = findings[-1]
+        self.assertEqual(email.confidence, "HIGH")
+        self.assertEqual(email.end_column, len(text) + 1)
+        self.assertNotIn("private.example", format_json_report(findings))
+        sarif = build_sarif_report(findings)["runs"][0]["results"][-1]
+        self.assertEqual(sarif["properties"]["confidence"], "HIGH")
+
     def test_line_column_and_source_metadata(self):
         text = "header\napi_key=topsecretvalue123\n"
         finding = scan_text(text, source="sample.env")[0]

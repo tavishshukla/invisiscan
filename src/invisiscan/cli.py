@@ -9,12 +9,11 @@ import tempfile
 from pathlib import Path
 
 from .config import ConfigurationError, load_config
-from .detector import scan_text
 from .git_scan import scan_staged_changes
 from .redaction import redact_text
 from .report import format_json_report, format_sarif_report, format_text_report
-from .scanner import DEFAULT_MAX_FILE_BYTES, ScanResult, read_text_file, scan_path
-from .secretshield_adapter import SecretShieldBackendError, SecretShieldUnavailable, scan_combined
+from .scanner import DEFAULT_MAX_FILE_BYTES, ScanResult, read_text_file, scan_path, scan_source_text
+from .secretshield_adapter import SecretShieldBackendError, SecretShieldUnavailable
 
 
 def _positive_int(value: str) -> int:
@@ -46,12 +45,6 @@ def _read_stdin(max_bytes: int) -> str:
     if "\x00" in text[:8192]:
         raise ValueError("standard input looks like binary data")
     return text
-
-
-def _scan_source_text(text: str, source: str, engine: str, config: dict[str, object] | None):
-    if engine == "combined":
-        return scan_combined(text, config=config, source_path=source)
-    return scan_text(text, config=config, source=source)
 
 
 def _same_file(source: Path | None, destination: Path) -> bool:
@@ -194,7 +187,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.source == "-":
         try:
             original = _read_stdin(args.max_file_bytes)
-            findings = _scan_source_text(original, "<stdin>", engine, config)
+            findings = scan_source_text(original, "<stdin>", engine, config)
         except (OSError, UnicodeError, ValueError, SecretShieldUnavailable, SecretShieldBackendError) as error:
             print(f"InvisiScan: input or detection failed: {error}", file=sys.stderr)
             return 2
@@ -202,7 +195,7 @@ def main(argv: list[str] | None = None) -> int:
     elif destination is not None and source_path is not None and source_path.is_file():
         try:
             original = read_text_file(source_path, args.max_file_bytes)
-            findings = _scan_source_text(original, str(source_path), engine, config)
+            findings = scan_source_text(original, str(source_path), engine, config)
         except (OSError, UnicodeError, ValueError, SecretShieldUnavailable, SecretShieldBackendError) as error:
             print(f"InvisiScan: input or detection failed: {error}", file=sys.stderr)
             return 2

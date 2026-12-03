@@ -73,7 +73,7 @@ def _excluded(relative_path: str, patterns: tuple[str, ...]) -> bool:
     return any(fnmatch.fnmatchcase(relative_path, pattern) for pattern in patterns)
 
 
-def _scan_text(text: str, source: str, engine: str, config: dict[str, object] | None) -> list[Finding]:
+def scan_source_text(text: str, source: str, engine: str, config: dict[str, object] | None) -> list[Finding]:
     if engine == "invisiscan":
         return scan_text(text, config=config, source=source)
     if engine == "combined":
@@ -188,7 +188,7 @@ def scan_path(
         try:
             text = read_text_file(file_path, max_file_bytes)
             relative_source = display_path.replace(os.sep, "/")
-            findings = _scan_text(text, relative_source, engine, config)
+            findings = scan_source_text(text, relative_source, engine, config)
         except (OSError, ValueError) as error:
             result.files_skipped += 1
             result.issues.append(ScanIssue(display_path, str(error)))

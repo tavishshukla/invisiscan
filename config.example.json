@@ -1,6 +1,7 @@
 {
   "engine": "invisiscan",
   "file_types": [".txt", ".log", ".json", ".yaml", ".yml", ".env", ".py", ".js", ".ts", ".md"],
+  "modules": { "credential": true, "personal information": true, "network identifier": true },
   "rules": {
     "ipv4_address": {"enabled": true, "severity": "LOW"},
     "email_address": {"enabled": true}

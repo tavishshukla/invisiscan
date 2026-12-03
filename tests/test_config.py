@@ -14,6 +14,7 @@ class ConfigurationTests(unittest.TestCase):
             {
                 "engine": None,
                 "rules": {},
+                "modules": {},
                 "allowlist": {"exact_values": []},
                 "custom_literals": [],
                 "file_types": None,
@@ -38,6 +39,13 @@ class ConfigurationTests(unittest.TestCase):
         findings = scan_text(text, config=config)
         self.assertEqual([item.rule_id for item in findings], ["ipv4_address"])
         self.assertEqual(findings[0].severity, "MEDIUM")
+
+    def test_category_module_can_be_disabled(self):
+        config = validate_config({"modules": {"personal information": False}})
+        findings = scan_text("Contact user@example.test from 203.0.113.8", config=config)
+        self.assertEqual([item.rule_id for item in findings], ["ipv4_address"])
+        with self.assertRaises(ConfigurationError):
+            validate_config({"modules": {"credential": "off"}})
 
     def test_exact_allowlist_only_suppresses_exact_value(self):
         config = validate_config({"allowlist": {"exact_values": ["known-safe-demo-value"]}})

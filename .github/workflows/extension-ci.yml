@@ -5,11 +5,13 @@ on:
     branches: [main]
     paths:
       - "vscode-extension/**"
+      - "src/invisiscan/rules.json"
       - ".github/workflows/extension-ci.yml"
   push:
     branches: [feature/standalone-vscode-scanner]
     paths:
       - "vscode-extension/**"
+      - "src/invisiscan/rules.json"
       - ".github/workflows/extension-ci.yml"
 
 jobs:
@@ -26,6 +28,6 @@ jobs:
         with:
           node-version: 24
       - name: Install dependencies
-        run: npm install
-      - name: Compile extension
-        run: npm run compile
+        run: npm ci
+      - name: Run extension tests
+        run: npm test
