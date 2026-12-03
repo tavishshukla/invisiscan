@@ -24,9 +24,9 @@ jobs:
         working-directory: vscode-extension
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Install extension dependencies
@@ -34,4 +34,4 @@ jobs:
       - name: Compile extension
         run: npm run compile
       - name: Publish through Marketplace Trusted Publishing
-        run: npx --yes @vscode/vsce@4.0.2 publish --oidc
+        run: npx --yes @vscode/vsce@4.1.1 publish --oidc
