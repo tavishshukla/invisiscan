@@ -1,27 +1,29 @@
 # Visual Studio Code integration
 
-The InvisiScan VS Code extension includes its own TypeScript detection engine. **Install the extension and scan — Python, pip, and the separate InvisiScan CLI are not required.**
+**Install InvisiScan from the Visual Studio Marketplace. It starts scanning automatically.** No Python, pip, CLI, API key, account, or configuration is required.
 
-## Use it
+## Automatic scanning
 
-- Select text, right-click, and choose **InvisiScan: Scan Selected Text**.
-- Or open the Command Palette and run **InvisiScan: Scan Active Editor**.
-- Findings appear as editor diagnostics. Open **View → Output → InvisiScan** for the scan summary.
-- Run **InvisiScan: Clear Findings** to clear diagnostics.
+- InvisiScan scans text files when they are opened.
+- It rescans after edits, with a short pause while you type to avoid running on every keystroke.
+- Findings appear as editor diagnostics (underlines and entries in the Problems panel).
+- Open **View → Output → InvisiScan** to see scan summaries.
+- The default per-document limit is 5 MiB.
 
-The extension scans the selected text or active editor only when you invoke a command. It does not automatically watch files, monitor the clipboard, intercept AI requests, or modify editor contents.
+You can also run **InvisiScan: Scan Active Editor** or select text and choose **InvisiScan: Scan Selected Text**. Use **InvisiScan: Clear Findings** to clear findings for the active editor.
 
 ## Privacy and architecture
 
 - Detection runs locally inside the VS Code extension.
-- Scanned text is not sent to a child process, written to temporary files, or uploaded.
+- File contents are not uploaded, sent to a child process, or written to temporary files.
 - The extension has no network scanning dependency.
-- The TypeScript engine covers the built-in credential and personal-information pattern rules. The Python CLI remains a separate tool and continues to support its own configuration and optional SecretShield combined engine.
-- The extension does not currently load Python scanner configuration files or run the optional SecretShield engine.
+- The extension scans open text documents only. It does not crawl folders, monitor the clipboard, intercept AI requests, or modify/redact editor contents.
+- The TypeScript engine includes built-in credential and personal-information pattern rules. The Python CLI remains a separate tool with its own configuration and optional SecretShield combined engine.
+- Files larger than the configured size limit are skipped.
 
 ## Settings
 
-- `invisiscan.maxInputBytes`: maximum UTF-8 input size (default: 5 MiB).
+- `invisiscan.maxInputBytes`: maximum UTF-8 input size scanned per document (default: 5 MiB).
 
 ## Development
 
@@ -34,4 +36,4 @@ npm run compile
 
 ## Limitations
 
-Detection is heuristic. A clean scan means only that no configured pattern matched. Findings do not prove a value is active or valid. Review results before sharing text. This extension currently scans the current selection or editor only; it does not scan automatically in the background or automatically redact editor contents.
+Detection is heuristic. A clean scan means only that no configured pattern matched. Findings do not prove a value is active or valid, and unknown formats may be missed. Review results before sharing text. Automatic scanning is local and does not automatically redact values.
