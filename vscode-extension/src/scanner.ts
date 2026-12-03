@@ -12,7 +12,7 @@ export type Finding = {
 
 type Rule = {
   id: string; title: string; severity: Finding["severity"];
-  explanation: string; pattern: RegExp; group?: number | string;
+  explanation: string; pattern: RegExp; group?: number;
   remediation?: string;
 };
 
