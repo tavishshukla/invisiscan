@@ -1,44 +1,51 @@
 # InvisiScan for Visual Studio Code
 
-Scan selected text or the active editor with the local InvisiScan CLI. Findings appear as editor diagnostics and in the InvisiScan Output channel.
+**Install once. InvisiScan automatically checks your open files for likely secrets and personal information as you work.**
 
-## Requirements
+[Install InvisiScan from the Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=txvish.invisiscan)
 
-- Visual Studio Code 1.85 or newer.
-- Python 3.10 or newer.
-- InvisiScan installed and available on PATH.
+## No setup required
 
-Install InvisiScan from the repository root:
+1. Install the extension.
+2. Open or edit a file.
+3. InvisiScan scans locally and shows findings as editor diagnostics and in the Problems panel.
 
-```powershell
-py -m pip install -e .
-```
+No Python, pip, separate CLI, API key, account, or configuration is required.
 
-## Use it
+## What it checks
 
+The built-in TypeScript scanner looks for common patterns such as:
+
+- Private-key markers and blocks
+- GitHub, GitLab, AWS, AI-service, Google, Slack, Stripe, and npm token formats
+- JWT-like strings and bearer tokens
+- Passwords and secrets in assignments or database connection strings
+- Email addresses, likely Indian mobile numbers, and IPv4 addresses
+
+## More controls
+
+- Run **InvisiScan: Scan Active Editor** from the Command Palette.
 - Select text, right-click, and choose **InvisiScan: Scan Selected Text**.
-- Or open the Command Palette and run **InvisiScan: Scan Active Editor**.
-- Findings appear as editor diagnostics. Open **View → Output → InvisiScan** for the scan summary.
-- Run **InvisiScan: Clear Findings** to clear diagnostics.
+- Run **InvisiScan: Clear Findings** to clear findings for the active editor.
+- Open **View → Output → InvisiScan** for scan summaries.
 
-The extension sends the selected text or editor buffer to the local InvisiScan process through standard input. It does not upload content, call a remote service, change the document, or write a redacted copy.
+## Privacy
 
-## Settings
+- Scanning runs locally inside VS Code.
+- File contents are not uploaded or sent to a remote service.
+- The extension scans open text documents only; it does not crawl folders, monitor the clipboard, or intercept AI requests.
+- It does not modify or automatically redact your files.
+- Documents larger than the configured 5 MiB default limit are skipped.
 
-- `invisiscan.executable`: CLI command or full path (default: `invisiscan`).
-- `invisiscan.engine`: `invisiscan` (default) or `combined` (requires optional SecretShield installation).
-- `invisiscan.configPath`: optional InvisiScan JSON configuration path.
-- `invisiscan.maxInputBytes`: maximum UTF-8 input size (default: 5 MiB).
+## Important
 
-## Development
+Detection is heuristic. Some harmless strings may be flagged, and unknown secret formats may be missed. A clean scan is not proof that content is safe to share. Review every finding.
 
-```powershell
-npm install
-npm run compile
-```
+## Project
 
-Open this folder in VS Code and press F5 to launch the Extension Development Host.
+- [Source code](https://github.com/tavishshukla/invisiscan)
+- [Report a bug](https://github.com/tavishshukla/invisiscan/issues)
+- [Extension guide](../docs/vscode-extension.md)
+- [Changelog](./CHANGELOG.md)
 
-## Important limitations
-
-Detection is heuristic. A clean scan means only that no configured pattern matched. Findings are not proof that a value is active or valid. Review every result before sharing text. This first extension version scans the current editor buffer or selection only; it does not watch clipboard activity, scan automatically in the background, or intercept AI requests.
+MIT License.

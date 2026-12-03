@@ -1,52 +1,24 @@
 {
   "name": "invisiscan",
   "displayName": "InvisiScan",
-  "description": "Scan code locally for likely secrets and personal information before sharing with AI tools.",
-  "version": "0.2.0",
+  "description": "Automatically scan files locally for likely secrets and personal information as you work.",
+  "version": "0.3.0",
   "publisher": "txvish",
   "license": "MIT",
-  "engines": {
-    "vscode": "^1.85.0"
-  },
-  "categories": [
-    "Other",
-    "Linters",
-    "Programming Languages"
-  ],
-  "keywords": [
-    "security",
-    "privacy",
-    "secrets",
-    "ai",
-    "developer-tools",
-    "scanner"
-  ],
-  "activationEvents": [
-    "onStartupFinished"
-  ],
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Other", "Linters", "Programming Languages"],
+  "keywords": ["security", "privacy", "secrets", "ai", "developer-tools", "scanner", "secret-detection"],
+  "activationEvents": ["onStartupFinished"],
   "main": "./out/extension.js",
   "contributes": {
     "commands": [
-      {
-        "command": "invisiscan.scanSelection",
-        "title": "InvisiScan: Scan Selected Text"
-      },
-      {
-        "command": "invisiscan.scanDocument",
-        "title": "InvisiScan: Scan Active Editor"
-      },
-      {
-        "command": "invisiscan.clearDiagnostics",
-        "title": "InvisiScan: Clear Findings"
-      }
+      { "command": "invisiscan.scanSelection", "title": "InvisiScan: Scan Selected Text" },
+      { "command": "invisiscan.scanDocument", "title": "InvisiScan: Scan Active Editor" },
+      { "command": "invisiscan.clearDiagnostics", "title": "InvisiScan: Clear Findings" }
     ],
     "menus": {
       "editor/context": [
-        {
-          "command": "invisiscan.scanSelection",
-          "when": "editorHasSelection",
-          "group": "navigation"
-        }
+        { "command": "invisiscan.scanSelection", "when": "editorHasSelection", "group": "navigation" }
       ]
     },
     "configuration": {
@@ -74,11 +46,6 @@
   },
   "author": "Tavish Shukla",
   "homepage": "https://github.com/tavishshukla/invisiscan#readme",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/tavishshukla/invisiscan.git"
-  },
-  "bugs": {
-    "url": "https://github.com/tavishshukla/invisiscan/issues"
-  }
+  "repository": { "type": "git", "url": "https://github.com/tavishshukla/invisiscan.git" },
+  "bugs": { "url": "https://github.com/tavishshukla/invisiscan/issues" }
 }
