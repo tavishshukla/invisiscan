@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- Automatically scan open text documents when opened.
+- Rescan documents after edits using a short debounce.
+- Keep scanning local with no Python, CLI, API key, or account setup.
+- Keep manual scan commands and editor diagnostics.
+- Avoid pop-up notifications during automatic scans.
+
 ## 0.2.0
 
 - Make the VS Code extension standalone with its own local TypeScript scanner.
