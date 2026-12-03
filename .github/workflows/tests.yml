@@ -26,7 +26,7 @@ jobs:
           - os: macos-latest
             python-version: "3.12"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
@@ -45,7 +45,7 @@ jobs:
     name: combined engine / ubuntu / python 3.12
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -61,14 +61,14 @@ jobs:
         run: python -m unittest discover -s tests -v
 
   vscode-extension:
-    name: vscode extension / node 20
+    name: vscode extension / node 22
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: vscode-extension
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Install extension dependencies
@@ -76,4 +76,4 @@ jobs:
       - name: Compile extension
         run: npm run compile
       - name: Verify Marketplace package
-        run: npx --yes @vscode/vsce@4.0.2 package
+        run: npx --yes @vscode/vsce@4.1.1 package
