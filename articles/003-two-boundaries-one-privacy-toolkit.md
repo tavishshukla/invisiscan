@@ -76,8 +76,8 @@ That is the foundation for a privacy toolkit that protects more than one boundar
 
 InvisiScan is an early local-first prototype for scanning text before it is shared with AI services. It currently supports UTF-8 files and standard input, heuristic pattern rules, human-readable and JSON reports, and optional redacted output.
 
-- Source: https://github.com/tavishshukla/invisiscan
-- Architecture: https://github.com/tavishshukla/invisiscan/blob/main/docs/architecture.md
-- Threat model: https://github.com/tavishshukla/invisiscan/blob/main/docs/threat-model.md
+- Source: https://github.com/txvish22/invisiscan
+- Architecture: https://github.com/txvish22/invisiscan/blob/main/docs/architecture.md
+- Threat model: https://github.com/txvish22/invisiscan/blob/main/docs/threat-model.md
 
 The project is experimental. Review findings manually and never treat a clean scan as proof that content is safe.

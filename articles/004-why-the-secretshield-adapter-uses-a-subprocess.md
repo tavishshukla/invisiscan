@@ -4,7 +4,7 @@
 
 When two Python tools share a detection engine, importing one package from the other sounds like the obvious integration. It is usually the first thing I try. But package imports can do more than define functions and classes: they can change process-wide state.
 
-That became an important design consideration while integrating [SecretShield](https://github.com/Sam3360/secretshield) with [InvisiScan](https://github.com/tavishshukla/invisiscan).
+That became an important design consideration while integrating [SecretShield](https://github.com/Sam3360/secretshield) with [InvisiScan](https://github.com/txvish22/invisiscan).
 
 ## The two tools solve different problems
 
@@ -100,8 +100,8 @@ In this case, a small JSON interface lets InvisiScan reuse SecretShield's detect
 
 ## Projects
 
-- [InvisiScan source code](https://github.com/tavishshukla/invisiscan)
+- [InvisiScan source code](https://github.com/txvish22/invisiscan)
 - [SecretShield source code](https://github.com/Sam3360/secretshield)
-- [InvisiScan integration implementation](https://github.com/tavishshukla/invisiscan/pull/1)
+- [InvisiScan integration implementation](https://github.com/txvish22/invisiscan/pull/1)
 
 The integration is optional and local. Review the findings manually; no scan can prove that content is safe to share.

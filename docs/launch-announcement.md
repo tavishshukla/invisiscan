@@ -10,7 +10,7 @@ The default engine is dependency-free. An optional SecretShield backend runs in 
 
 InvisiScan does not monitor browsers, intercept network traffic, inspect clipboard changes automatically, or guarantee that a clean scan contains no sensitive information. Its rules are heuristics and do not verify whether a credential is active. Redaction is span-based, not syntax-aware; inspect any resulting file before using it.
 
-**Repository:** https://github.com/tavishshukla/invisiscan
+**Repository:** https://github.com/txvish22/invisiscan
 
 **Technical articles:**
 - articles/001-why-local-first-prompt-privacy.md

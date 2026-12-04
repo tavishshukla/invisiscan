@@ -29,6 +29,6 @@ The scanner works locally in memory. It does not upload file contents, validate 
 
 Workspace scans skip symbolic links, common build and dependency directories, and binary or invalid UTF-8 files. Incremental scans follow VS Code's filesystem watcher settings.
 
-[Extension guide](https://github.com/tavishshukla/invisiscan/blob/main/docs/vscode-extension.md) · [Source code](https://github.com/tavishshukla/invisiscan) · [Report a bug](https://github.com/tavishshukla/invisiscan/issues)
+[Extension guide](https://github.com/txvish22/invisiscan/blob/main/docs/vscode-extension.md) · [Source code](https://github.com/txvish22/invisiscan) · [Report a bug](https://github.com/txvish22/invisiscan/issues)
 
 MIT License.

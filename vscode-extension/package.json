@@ -164,13 +164,13 @@
     "typescript": "^5.3.3"
   },
   "author": "Tavish Shukla",
-  "homepage": "https://github.com/tavishshukla/invisiscan#readme",
+  "homepage": "https://github.com/txvish22/invisiscan#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/tavishshukla/invisiscan.git"
+    "url": "https://github.com/txvish22/invisiscan.git"
   },
   "bugs": {
-    "url": "https://github.com/tavishshukla/invisiscan/issues"
+    "url": "https://github.com/txvish22/invisiscan/issues"
   },
   "dependencies": {
     "ignore": "7.0.5",

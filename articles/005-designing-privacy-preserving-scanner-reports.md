@@ -58,7 +58,7 @@ The implementation is experimental. A passing test suite demonstrates the tested
 
 InvisiScan is a local-first command-line scanner for text shared with AI tools.
 
-- Source: https://github.com/tavishshukla/invisiscan
-- CLI and reporting reference: https://github.com/tavishshukla/invisiscan/blob/main/docs/cli-reference.md
-- Redaction semantics: https://github.com/tavishshukla/invisiscan/blob/main/docs/redaction.md
-- Threat model: https://github.com/tavishshukla/invisiscan/blob/main/docs/threat-model.md
+- Source: https://github.com/txvish22/invisiscan
+- CLI and reporting reference: https://github.com/txvish22/invisiscan/blob/main/README.md
+- Redaction semantics: https://github.com/txvish22/invisiscan/blob/main/docs/redaction.md
+- Threat model: https://github.com/txvish22/invisiscan/blob/main/docs/threat-model.md

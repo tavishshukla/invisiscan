@@ -33,10 +33,10 @@ dev = ["ruff>=0.6,<1"]
 invisiscan = "invisiscan.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/tavishshukla/invisiscan"
-Repository = "https://github.com/tavishshukla/invisiscan"
-Issues = "https://github.com/tavishshukla/invisiscan/issues"
-Changelog = "https://github.com/tavishshukla/invisiscan/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/txvish22/invisiscan"
+Repository = "https://github.com/txvish22/invisiscan"
+Issues = "https://github.com/txvish22/invisiscan/issues"
+Changelog = "https://github.com/txvish22/invisiscan/blob/main/CHANGELOG.md"
 
 [tool.setuptools]
 license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
