@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1
+
+- Copy redacted selections directly from the editor and copy the full preview from its toolbar.
+
 ## 0.5.0
 
 - Added a read-only redaction preview and a copy action for selected text.

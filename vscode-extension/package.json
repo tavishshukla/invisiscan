@@ -2,7 +2,7 @@
   "name": "invisiscan",
   "displayName": "InvisiScan",
   "description": "Scan your workspace locally for likely secrets and personal information.",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "publisher": "txvish",
   "license": "MIT",
   "engines": {
@@ -47,6 +47,11 @@
       {
         "command": "invisiscan.previewRedaction",
         "title": "InvisiScan: Preview Redacted Selection"
+      },
+      {
+        "command": "invisiscan.copyRedactedText",
+        "title": "InvisiScan: Copy Redacted Text",
+        "icon": "$(copy)"
       }
     ],
     "menus": {
@@ -59,6 +64,18 @@
         {
           "command": "invisiscan.previewRedaction",
           "when": "editorHasSelection && resourceScheme != invisiscan-preview",
+          "group": "navigation"
+        },
+        {
+          "command": "invisiscan.copyRedactedText",
+          "when": "editorHasSelection && resourceScheme != invisiscan-preview",
+          "group": "navigation"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "invisiscan.copyRedactedText",
+          "when": "resourceScheme == invisiscan-preview",
           "group": "navigation"
         }
       ]
