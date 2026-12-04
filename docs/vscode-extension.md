@@ -2,6 +2,12 @@
 
 Install [InvisiScan](https://marketplace.visualstudio.com/items?itemName=txvish.invisiscan) to get automatic diagnostics for files as you open and edit them. The extension performs scans locally without a Python installation, Git executable, or account.
 
+## Protected keyboard copy
+
+Select a continuous block of text in the editor and press **Ctrl+C** ( **Cmd+C** on macOS). InvisiScan checks the selection locally before writing the clipboard, replaces matching values with `[REDACTED]`, and copies unchanged text when no patterns match. Wait for the copy confirmation or status message before pasting. The source file is never changed. You can also right-click and choose **InvisiScan: Copy Redacted Text**, or preview the selection first. Turn off `invisiscan.redactOnCopy` to restore the normal shortcut.
+
+This protects the selected-text keyboard shortcut only, not the built-in Copy menu, copy without a selection, the terminal, other applications, or shortcuts overridden by other extensions or user keybindings. Multi-selection, oversized or failed scans do not copy raw text; check the clipboard before pasting. Detection is heuristic, and selected fragments may lack the context needed to match a rule.
+
 ## Scan a workspace
 
 Run **InvisiScan: Scan Workspace** from the Command Palette. Each filesystem workspace folder is scanned with its own settings. Findings from open and closed files appear in the **Problems** panel. Open **View → Output → InvisiScan** for the counts of scanned, skipped, and failed files. Cancel from the progress notification. Findings reported before cancellation remain visible.
@@ -14,6 +20,7 @@ Workspace scans read files on disk. While an editor is open, its automatic diagn
 
 | Setting | Default | Effect |
 | --- | --- | --- |
+| invisiscan.redactOnCopy | true | Check selected editor text on Ctrl+C or Cmd+C. |
 | invisiscan.maxInputBytes | 5242880 | Maximum UTF-8 bytes per input. |
 | invisiscan.exclude | [] | Glob patterns relative to the workspace folder. Use forward slashes, for example **/fixtures/** or logs/**. |
 | invisiscan.respectGitIgnore | true | Apply root and nested .gitignore patterns within each workspace folder. The same patterns apply to tracked and untracked paths. |

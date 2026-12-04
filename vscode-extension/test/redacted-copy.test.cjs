@@ -27,7 +27,7 @@ test("Copy Redacted Text replaces the clipboard after scanning the selection", a
         isCancellationRequested: false,
         onCancellationRequested: () => ({ dispose() {} })
       }),
-      showInformationMessage() {}, showWarningMessage() {}, showErrorMessage() {}
+      showInformationMessage() {}, showWarningMessage() {}, showErrorMessage() {}, setStatusBarMessage() {}
     }
   };
   const load = Module._load;
@@ -45,5 +45,25 @@ test("Copy Redacted Text replaces the clipboard after scanning the selection", a
   assert.equal(editor.document.getText(), source);
   selected = "Nothing sensitive here";
   await commands.get("invisiscan.copyRedactedText")();
-  assert.equal(clipboard, "password=[REDACTED]");
+  assert.equal(clipboard, "Nothing sensitive here");
+  // Unsupported multi-selection must never fall back to copying raw text.
+  selected = source;
+  editor.selections = [selection, selection];
+  await commands.get("invisiscan.copyRedactedText")();
+  assert.equal(clipboard, "Nothing sensitive here");
+  editor.selections = [selection];
+  selected = "a".repeat(5 * 1024 * 1024 + 1);
+  await commands.get("invisiscan.copyRedactedText")();
+  assert.equal(clipboard, "Nothing sensitive here");
+});
+
+test("normal copy shortcut is enabled by default and limited to selected editor text", () => {
+  const manifest = require("../package.json");
+  const binding = manifest.contributes.keybindings.find(b => b.command === "invisiscan.copyRedactedText");
+  assert.equal(binding.key, "ctrl+c");
+  assert.equal(binding.mac, "cmd+c");
+  assert.match(binding.when, /editorTextFocus && editorHasSelection/);
+  assert.match(binding.when, /config\.invisiscan\.redactOnCopy/);
+  assert.match(binding.when, /resourceScheme != invisiscan-preview/);
+  assert.equal(manifest.contributes.configuration.properties["invisiscan.redactOnCopy"].default, true);
 });

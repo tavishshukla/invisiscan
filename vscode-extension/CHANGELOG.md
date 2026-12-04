@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.2
+
+- Redact matched sensitive values on Ctrl+C or Cmd+C when editor text is selected, enabled by default.
+- Copy clean selections unchanged, and provide a setting to restore ordinary keyboard copy.
+- Keep raw text out of the clipboard on failed or unsupported protected copy requests.
+
 ## 0.5.1
 
 - Copy redacted selections directly from the editor and copy the full preview from its toolbar.

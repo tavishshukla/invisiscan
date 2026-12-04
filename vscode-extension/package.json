@@ -2,7 +2,7 @@
   "name": "invisiscan",
   "displayName": "InvisiScan",
   "description": "Scan your workspace locally for likely secrets and personal information.",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "publisher": "txvish",
   "license": "MIT",
   "engines": {
@@ -147,9 +147,23 @@
             }
           },
           "description": "Enable or disable an entire detection category. All categories are enabled by default."
+        },
+        "invisiscan.redactOnCopy": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "Scan selected text on Ctrl+C (Cmd+C on macOS) and copy a redacted version when patterns match. Disable to restore the normal shortcut. Other copy routes are not intercepted."
         }
       }
-    }
+    },
+    "keybindings": [
+      {
+        "command": "invisiscan.copyRedactedText",
+        "key": "ctrl+c",
+        "mac": "cmd+c",
+        "when": "editorTextFocus && editorHasSelection && config.invisiscan.redactOnCopy && resourceScheme != invisiscan-preview"
+      }
+    ]
   },
   "scripts": {
     "compile": "tsc -p ./ && node copy-rules.cjs",

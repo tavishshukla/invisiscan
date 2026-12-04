@@ -8,12 +8,18 @@ export function registerRedactionPreview(context: vscode.ExtensionContext): void
   const previews = new Map<string, string>();
   const scanner = new WorkerScanner();
   let nextPreview = 0;
-  const copy = async (text: string): Promise<void> => {
+  let pendingCopy: AbortController | undefined;
+  const copy = async (text: string, matched = true): Promise<void> => {
     await vscode.env.clipboard.writeText(text);
-    void vscode.window.showInformationMessage("InvisiScan: redacted text copied. Paste it as usual.");
+    if (matched) void vscode.window.showInformationMessage("InvisiScan: redacted text copied. Paste it as usual.");
+    else vscode.window.setStatusBarMessage("InvisiScan: copied; no configured patterns matched.", 2500);
   };
 
   const redactSelection = async (copyOnly: boolean): Promise<void> => {
+    if (copyOnly) {
+      pendingCopy?.abort();
+      pendingCopy = undefined;
+    }
     const editor = vscode.window.activeTextEditor;
     if (editor?.document.uri.scheme === scheme && copyOnly) {
       try {
@@ -28,17 +34,18 @@ export function registerRedactionPreview(context: vscode.ExtensionContext): void
       return;
     }
     if (editor.selections.length !== 1) {
-      void vscode.window.showInformationMessage("InvisiScan: select one continuous block of text.");
+      void vscode.window.showInformationMessage("InvisiScan: select one continuous block of text. Clipboard unchanged.");
       return;
     }
     const { document, selection } = editor;
     const settings = scanSettings(document.uri);
     if (document.offsetAt(selection.end) - document.offsetAt(selection.start) > settings.maxBytes) {
-      void vscode.window.showWarningMessage("InvisiScan: selection exceeds the configured size limit.");
+      void vscode.window.showWarningMessage("InvisiScan: selection exceeds the configured size limit. Clipboard unchanged.");
       return;
     }
     const text = document.getText(selection);
     const cancellation = new AbortController();
+    if (copyOnly) pendingCopy = cancellation;
     try {
       const result = await vscode.window.withProgress({
         title: "InvisiScan: checking selection", location: vscode.ProgressLocation.Notification, cancellable: true
@@ -55,11 +62,12 @@ export function registerRedactionPreview(context: vscode.ExtensionContext): void
       });
       if (cancellation.signal.aborted) return;
       if (!("findings" in result)) {
-        void vscode.window.showWarningMessage("InvisiScan: could not complete the scan for this selection.");
+        void vscode.window.showWarningMessage("InvisiScan: could not complete the scan for this selection. Clipboard unchanged.");
         return;
       }
       if (!result.findings.length) {
-        void vscode.window.showInformationMessage("InvisiScan: no matching patterns in the selection. Clipboard unchanged.");
+        if (copyOnly) await copy(text, false);
+        else void vscode.window.showInformationMessage("InvisiScan: no matching patterns in the selection. Clipboard unchanged.");
         return;
       }
       const redacted = redactText(text, result.findings);
@@ -82,7 +90,9 @@ export function registerRedactionPreview(context: vscode.ExtensionContext): void
         await copy(redacted);
       }
     } catch {
-      if (!cancellation.signal.aborted) void vscode.window.showErrorMessage("InvisiScan: could not prepare or copy the redacted selection.");
+      if (!cancellation.signal.aborted) void vscode.window.showErrorMessage("InvisiScan: could not prepare or copy the selection. Check the clipboard before pasting.");
+    } finally {
+      if (pendingCopy === cancellation) pendingCopy = undefined;
     }
   };
 
