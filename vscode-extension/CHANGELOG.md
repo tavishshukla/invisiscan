@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.3
+
+- Apply the redacted-copy keybinding by default unless the setting is explicitly disabled.
+
 ## 0.5.2
 
 - Redact matched sensitive values on Ctrl+C or Cmd+C when editor text is selected, enabled by default.

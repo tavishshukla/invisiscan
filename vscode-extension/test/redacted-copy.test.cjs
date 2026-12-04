@@ -63,7 +63,7 @@ test("normal copy shortcut is enabled by default and limited to selected editor 
   assert.equal(binding.key, "ctrl+c");
   assert.equal(binding.mac, "cmd+c");
   assert.match(binding.when, /editorTextFocus && editorHasSelection/);
-  assert.match(binding.when, /config\.invisiscan\.redactOnCopy/);
+  assert.match(binding.when, /config\.invisiscan\.redactOnCopy != false/);
   assert.match(binding.when, /resourceScheme != invisiscan-preview/);
   assert.equal(manifest.contributes.configuration.properties["invisiscan.redactOnCopy"].default, true);
 });
