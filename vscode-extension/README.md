@@ -5,6 +5,8 @@ InvisiScan finds likely secrets and personal information in your editor and work
 [Install InvisiScan from the Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=txvish.invisiscan)
 
 ## Start scanning
+Select text and run **InvisiScan: Preview Redacted Selection** from the editor context menu or Command Palette. Review the read-only preview, then choose **Copy Redacted Text**. Your source file stays intact.
+
 
 - Open or edit a file to see automatic diagnostics in the **Problems** panel. The diagnostics use unsaved text while a document is open.
 - Run **InvisiScan: Scan Workspace** from the Command Palette to scan files on disk across every workspace folder. The progress notification can cancel a scan.

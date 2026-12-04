@@ -1,5 +1,6 @@
 import * as vscode from "vscode";
 import { toDiagnostics } from "./diagnostics";
+import { registerRedactionPreview } from "./redactionPreview";
 import { scanSettings } from "./settings";
 import { WorkerScanner } from "./workerScanner";
 import { WorkspaceScan } from "./workspaceScan";
@@ -7,6 +8,7 @@ import { WorkspaceScan } from "./workspaceScan";
 const automaticScanDelayMs = 350;
 
 export function activate(context: vscode.ExtensionContext): void {
+  registerRedactionPreview(context);
   const diagnostics = vscode.languages.createDiagnosticCollection("invisiscan");
   const output = vscode.window.createOutputChannel("InvisiScan");
   const scanner = new WorkerScanner();

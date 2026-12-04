@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0
+
+- Added a read-only redaction preview and a copy action for selected text.
+
 ## 0.4.0
 
 - Added Scan Workspace with cancellable progress, multi-root support, and Problems entries for closed files.

@@ -107,3 +107,10 @@ test("worker handles cancellation and accepts another scan afterwards", async t 
   const { findings } = await scanner.scan(request, signal());
   assert.equal(findings[0].rule_id, "credential_assignment");
 });
+
+test("redaction preserves surrounding text and handles Unicode and overlapping rules", () => {
+  const { redactText } = require("../out/redaction");
+  const text = "🧪 API_KEY=ghp_A1B2C3D4E5F6G7H8I9J0\r\nContact person@example.test";
+  assert.equal(redactText(text, scanLocalText(text)), "🧪 API_KEY=[REDACTED]\r\nContact [REDACTED]");
+  assert.throws(() => redactText(text, [{ start: 2, end: text.length + 1 }]), /Invalid redaction range/);
+});
