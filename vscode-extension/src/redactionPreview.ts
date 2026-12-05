@@ -15,7 +15,13 @@ export function registerRedactionPreview(context: vscode.ExtensionContext): void
     else vscode.window.setStatusBarMessage("InvisiScan: copied; no configured patterns matched.", 2500);
   };
 
-  const redactSelection = async (copyOnly: boolean): Promise<void> => {
+  const syncCopyPreference = (): void => {
+    const enabled = vscode.workspace.getConfiguration("invisiscan").get("redactOnCopy", true);
+    void vscode.commands.executeCommand("setContext", "invisiscan.redactOnCopyDisabled", !enabled);
+  };
+  syncCopyPreference();
+
+  const redactSelection = async (copyOnly: boolean, fromShortcut = false): Promise<void> => {
     if (copyOnly) {
       pendingCopy?.abort();
       pendingCopy = undefined;
@@ -29,7 +35,7 @@ export function registerRedactionPreview(context: vscode.ExtensionContext): void
       }
       return;
     }
-    if (!editor || editor.selection.isEmpty || editor.document.uri.scheme === scheme) {
+    if (!editor || (editor.selection.isEmpty && !fromShortcut) || editor.document.uri.scheme === scheme) {
       void vscode.window.showInformationMessage("InvisiScan: select the text you want to redact.");
       return;
     }
@@ -37,13 +43,19 @@ export function registerRedactionPreview(context: vscode.ExtensionContext): void
       void vscode.window.showInformationMessage("InvisiScan: select one continuous block of text. Clipboard unchanged.");
       return;
     }
-    const { document, selection } = editor;
+    const { document } = editor;
+    const { selection } = editor;
+    let range: vscode.Range = selection;
+    if (selection.isEmpty) {
+      if (!vscode.workspace.getConfiguration("editor", document.uri).get("emptySelectionClipboard", true)) return;
+      range = document.lineAt(selection.active.line).rangeIncludingLineBreak;
+    }
     const settings = scanSettings(document.uri);
-    if (document.offsetAt(selection.end) - document.offsetAt(selection.start) > settings.maxBytes) {
+    if (document.offsetAt(range.end) - document.offsetAt(range.start) > settings.maxBytes) {
       void vscode.window.showWarningMessage("InvisiScan: selection exceeds the configured size limit. Clipboard unchanged.");
       return;
     }
-    const text = document.getText(selection);
+    const text = document.getText(range);
     const cancellation = new AbortController();
     if (copyOnly) pendingCopy = cancellation;
     try {
@@ -98,10 +110,13 @@ export function registerRedactionPreview(context: vscode.ExtensionContext): void
 
   context.subscriptions.push(
     scanner,
+    vscode.workspace.onDidChangeConfiguration(event => {
+      if (event.affectsConfiguration("invisiscan.redactOnCopy")) syncCopyPreference();
+    }),
     vscode.workspace.registerTextDocumentContentProvider(scheme, {
       provideTextDocumentContent: uri => previews.get(uri.toString()) ?? ""
     }),
     vscode.commands.registerCommand("invisiscan.previewRedaction", () => redactSelection(false)),
-    vscode.commands.registerCommand("invisiscan.copyRedactedText", () => redactSelection(true))
+    vscode.commands.registerCommand("invisiscan.copyRedactedText", (fromShortcut?: boolean) => redactSelection(true, fromShortcut === true))
   );
 }

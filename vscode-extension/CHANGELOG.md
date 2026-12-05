@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.4
+
+- Route Ctrl+C and Cmd+C through redaction whenever the editor has focus, including current-line copy.
+
 ## 0.5.3
 
 - Apply the redacted-copy keybinding by default unless the setting is explicitly disabled.

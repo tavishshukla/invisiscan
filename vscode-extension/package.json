@@ -2,7 +2,7 @@
   "name": "invisiscan",
   "displayName": "InvisiScan",
   "description": "Scan your workspace locally for likely secrets and personal information.",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "publisher": "txvish",
   "license": "MIT",
   "engines": {
@@ -152,7 +152,7 @@
           "type": "boolean",
           "default": true,
           "scope": "application",
-          "description": "Scan selected text on Ctrl+C (Cmd+C on macOS) and copy a redacted version when patterns match. Disable to restore the normal shortcut. Other copy routes are not intercepted."
+          "description": "Scan selected text or the current line on Ctrl+C (Cmd+C on macOS) and copy a redacted version when patterns match. Disable to restore the normal shortcut. Other copy routes are not intercepted."
         }
       }
     },
@@ -161,7 +161,8 @@
         "command": "invisiscan.copyRedactedText",
         "key": "ctrl+c",
         "mac": "cmd+c",
-        "when": "editorTextFocus && editorHasSelection && config.invisiscan.redactOnCopy != false && resourceScheme != invisiscan-preview"
+        "when": "editorTextFocus && !invisiscan.redactOnCopyDisabled && resourceScheme != invisiscan-preview",
+        "args": true
       }
     ]
   },

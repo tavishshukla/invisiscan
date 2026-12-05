@@ -8,17 +8,18 @@ test("Copy Redacted Text replaces the clipboard after scanning the selection", a
   const source = "password=syntheticPrivateValue";
   let selected = source;
   let clipboard = source;
-  const selection = { start: 0, get end() { return selected.length; }, isEmpty: false };
+  const selection = { start: 0, get end() { return selected.length; }, isEmpty: false, active: { line: 0 } };
   const uri = { scheme: "file", toString: () => "file:///example.env" };
   const editor = { selection, selections: [selection], document: {
-    uri, offsetAt: offset => offset, getText: () => selected
+    uri, lineAt: () => ({ rangeIncludingLineBreak: selection }), offsetAt: offset => offset, getText: () => selected
   } };
   const vscode = {
     workspace: {
       registerTextDocumentContentProvider() { return { dispose() {} }; },
+      onDidChangeConfiguration() { return { dispose() {} }; },
       getConfiguration() { return { get: (_name, fallback) => fallback }; }
     },
-    commands: { registerCommand: (id, run) => commands.set(id, run) },
+    commands: { executeCommand() {}, registerCommand: (id, run) => commands.set(id, run) },
     env: { clipboard: { writeText: async text => { clipboard = text; } } },
     ProgressLocation: { Notification: 15 },
     window: {
@@ -43,6 +44,11 @@ test("Copy Redacted Text replaces the clipboard after scanning the selection", a
   await commands.get("invisiscan.copyRedactedText")();
   assert.equal(clipboard, "password=[REDACTED]");
   assert.equal(editor.document.getText(), source);
+  selection.isEmpty = true;
+  clipboard = source;
+  await commands.get("invisiscan.copyRedactedText")(true);
+  assert.equal(clipboard, "password=[REDACTED]");
+  selection.isEmpty = false;
   selected = "Nothing sensitive here";
   await commands.get("invisiscan.copyRedactedText")();
   assert.equal(clipboard, "Nothing sensitive here");
@@ -57,13 +63,13 @@ test("Copy Redacted Text replaces the clipboard after scanning the selection", a
   assert.equal(clipboard, "Nothing sensitive here");
 });
 
-test("normal copy shortcut is enabled by default and limited to selected editor text", () => {
+test("normal copy shortcut is enabled by default and limited to editor focus", () => {
   const manifest = require("../package.json");
   const binding = manifest.contributes.keybindings.find(b => b.command === "invisiscan.copyRedactedText");
   assert.equal(binding.key, "ctrl+c");
   assert.equal(binding.mac, "cmd+c");
-  assert.match(binding.when, /editorTextFocus && editorHasSelection/);
-  assert.match(binding.when, /config\.invisiscan\.redactOnCopy != false/);
+  assert.match(binding.when, /^editorTextFocus &&/);
+  assert.match(binding.when, /!invisiscan\.redactOnCopyDisabled/);
   assert.match(binding.when, /resourceScheme != invisiscan-preview/);
   assert.equal(manifest.contributes.configuration.properties["invisiscan.redactOnCopy"].default, true);
 });
