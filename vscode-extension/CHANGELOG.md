@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.5
+
+- Redact complete quoted credential values, including spaces, punctuation and escaped quotes.
+- Recognize secret-key, signing-key, encryption-key and session-token assignments, including camelCase variants.
+- Preserve exact placeholders and common environment-variable references.
+- Add regression cases for the reported partial password leak and missed secret key.
+
 ## 0.5.4
 
 - Route Ctrl+C and Cmd+C through redaction whenever the editor has focus, including current-line copy.

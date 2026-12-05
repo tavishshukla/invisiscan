@@ -17,7 +17,7 @@ class Rule:
     severity: str
     explanation: str
     pattern: re.Pattern[str]
-    secret_group: str | int = 0
+    secret_group: str | int | list[int] = 0
     remediation: str = "Review the value and replace it with a safe placeholder before sharing."
     confidence: str = "MEDIUM"
 

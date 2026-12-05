@@ -38,7 +38,7 @@ _PLACEHOLDERS = {
     "your_api_key", "your_api_token", "your_token", "your_password",
     "your_secret", "change_me", "changeme", "replace_me", "insert_here",
     "placeholder", "example_value", "dummy_value", "redacted", "null",
-    "none", "undefined",
+    "none", "undefined", "[redacted]", "[redacted:credential]",
 }
 _SEVERITY_RANK = {"HIGH": 3, "MEDIUM": 2, "LOW": 1}
 
@@ -112,8 +112,12 @@ def _scan_rules(
         )
         authority = next(authorities, None)
         for match in rule.pattern.finditer(text):
-            start, end = match.span(rule.secret_group)
-            value = match.group(rule.secret_group)
+            groups = rule.secret_group if isinstance(rule.secret_group, list) else [rule.secret_group]
+            group = next((group for group in groups if match.start(group) >= 0), None)
+            if group is None:
+                continue
+            start, end = match.span(group)
+            value = match.group(group)
             while authority is not None and authority.end() <= start:
                 authority = next(authorities, None)
             if authority is not None and authority.start() <= start and end <= authority.end():

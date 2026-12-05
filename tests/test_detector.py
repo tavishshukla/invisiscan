@@ -145,6 +145,26 @@ class DetectorTests(unittest.TestCase):
         self.assertEqual(len(findings), 1)
         self.assertNotIn("syntheticvalue123@example.com", redact_text(text, findings))
 
+    def test_complete_credential_literal_redaction(self):
+        cases = [
+            ("password = \"FakePassword@123\"", "password = \"[REDACTED:CREDENTIAL]\""),
+            ("secret_key = \"dummy_secret_key_123456789\"", "secret_key = \"[REDACTED:CREDENTIAL]\""),
+            ("client_secret = 'sample with spaces !@#$%^&*()'", "client_secret = '[REDACTED:CREDENTIAL]'"),
+            ("{\"secretKey\": \"fake!with/slash\", \"other\": 7}", "{\"secretKey\": \"[REDACTED:CREDENTIAL]\", \"other\": 7}"),
+            ("password = \"abc\\\"def@123\"", "password = \"[REDACTED:CREDENTIAL]\""),
+            ("password=FakePassword@123 # comment", "password=[REDACTED:CREDENTIAL] # comment"),
+            ("PASSWORD=\"x\"", "PASSWORD=\"[REDACTED:CREDENTIAL]\""),
+            ("API_KEY=\"YOUR_API_KEY\"\nsecret_key=\"[REDACTED]\"\nprint(\"ok\")", "API_KEY=\"YOUR_API_KEY\"\nsecret_key=\"[REDACTED]\"\nprint(\"ok\")"),
+            ("password = os.getenv(\"PASSWORD\")", "password = os.getenv(\"PASSWORD\")"),
+            ("password = process.env.PASSWORD", "password = process.env.PASSWORD"),
+            ("password = \"pass with space\"", "password = \"[REDACTED:CREDENTIAL]\""),
+            ("AWS_SECRET_ACCESS_KEY=\"fake!Cloud@Secret123\"", "AWS_SECRET_ACCESS_KEY=\"[REDACTED:CREDENTIAL]\""),
+            ("signing_key = 'don\\'t-leak-this!'", "signing_key = '[REDACTED:CREDENTIAL]'"),
+        ]
+        for text, expected in cases:
+            with self.subTest(text=text):
+                self.assertEqual(redact_text(text, scan_text(text)), expected)
+
     def test_clean_text_has_no_findings(self):
         self.assertEqual(scan_text("No sensitive-looking values here."), [])
 

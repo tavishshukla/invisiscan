@@ -29,11 +29,11 @@ type RuleDefinition = Pick<Finding, "rule_id" | "title" | "category" | "severity
   "explanation" | "remediation"> & {
   pattern: string;
   ignore_case: boolean;
-  secret_group: number;
+  secret_group: number | number[];
 };
 type Rule = Omit<RuleDefinition, "pattern" | "ignore_case" | "secret_group"> & {
   pattern: RegExp;
-  secretGroup: number;
+  secretGroup: number | number[];
 };
 
 const definitions: RuleDefinition[] = require("./rules.json");
@@ -47,7 +47,7 @@ for (const { pattern, ignore_case, secret_group, ...metadata } of definitions) {
 }
 
 const rank = { HIGH: 3, MEDIUM: 2, LOW: 1 };
-const placeholders = new Set(["your_api_key", "your_api_token", "your_token", "your_password", "your_secret", "change_me", "changeme", "replace_me", "insert_here", "placeholder", "example_value", "dummy_value", "redacted", "null", "none", "undefined"]);
+const placeholders = new Set(["your_api_key", "your_api_token", "your_token", "your_password", "your_secret", "change_me", "changeme", "replace_me", "insert_here", "placeholder", "example_value", "dummy_value", "redacted", "[redacted]", "[redacted:credential]", "null", "none", "undefined"]);
 const placeholderRules = new Set(["credential_assignment", "cloud_secret_assignment", "database_connection_string"]);
 const candidateLimit = 10_000;
 
@@ -87,10 +87,13 @@ function* scanModule(text: string, rules: Rule[], overrides: RuleOverrides, sour
       : undefined;
     let authority = authorities?.next().value?.indices?.[0];
     for (const match of text.matchAll(pattern)) {
-      const [start, end] = match.indices![secretGroup];
+      const groups = Array.isArray(secretGroup) ? secretGroup : [secretGroup];
+      const group = groups.find(g => match.indices?.[g] !== undefined);
+      if (group === undefined) continue;
+      const [start, end] = match.indices![group];
       while (authority && authority[1] <= start) authority = authorities?.next().value?.indices?.[0];
       if (authority && authority[0] <= start && end <= authority[1]) continue;
-      if (placeholderRules.has(rule.rule_id) && isPlaceholder(match[secretGroup])) continue;
+      if (placeholderRules.has(rule.rule_id) && isPlaceholder(match[group])) continue;
       yield { ...rule, severity: override?.severity ?? rule.severity, source, engine: "invisiscan",
         start, end, masked_preview: "[redacted]" };
     }

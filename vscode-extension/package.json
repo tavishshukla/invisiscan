@@ -2,7 +2,7 @@
   "name": "invisiscan",
   "displayName": "InvisiScan",
   "description": "Scan your workspace locally for likely secrets and personal information.",
-  "version": "0.5.4",
+  "version": "0.5.5",
   "publisher": "txvish",
   "license": "MIT",
   "engines": {

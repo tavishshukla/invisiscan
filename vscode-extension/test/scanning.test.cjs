@@ -114,3 +114,65 @@ test("redaction preserves surrounding text and handles Unicode and overlapping r
   assert.equal(redactText(text, scanLocalText(text)), "🧪 API_KEY=[REDACTED]\r\nContact [REDACTED]");
   assert.throws(() => redactText(text, [{ start: 2, end: text.length + 1 }]), /Invalid redaction range/);
 });
+
+
+test("redacts complete credential literals, including punctuation, escaped quotes and secret_key fields", () => {
+  const { redactText } = require("../out/redaction");
+  const cases = [
+  [
+    "password = \"FakePassword@123\"",
+    "password = \"[REDACTED]\""
+  ],
+  [
+    "secret_key = \"dummy_secret_key_123456789\"",
+    "secret_key = \"[REDACTED]\""
+  ],
+  [
+    "client_secret = 'sample with spaces !@#$%^&*()'",
+    "client_secret = '[REDACTED]'"
+  ],
+  [
+    "{\"secretKey\": \"fake!with/slash\", \"other\": 7}",
+    "{\"secretKey\": \"[REDACTED]\", \"other\": 7}"
+  ],
+  [
+    "password = \"abc\\\"def@123\"",
+    "password = \"[REDACTED]\""
+  ],
+  [
+    "password=FakePassword@123 # comment",
+    "password=[REDACTED] # comment"
+  ],
+  [
+    "PASSWORD=\"x\"",
+    "PASSWORD=\"[REDACTED]\""
+  ],
+  [
+    "API_KEY=\"YOUR_API_KEY\"\nsecret_key=\"[REDACTED]\"\nprint(\"ok\")",
+    "API_KEY=\"YOUR_API_KEY\"\nsecret_key=\"[REDACTED]\"\nprint(\"ok\")"
+  ],
+  [
+    "password = os.getenv(\"PASSWORD\")",
+    "password = os.getenv(\"PASSWORD\")"
+  ],
+  [
+    "password = process.env.PASSWORD",
+    "password = process.env.PASSWORD"
+  ],
+  [
+    "password = \"pass with space\"",
+    "password = \"[REDACTED]\""
+  ],
+  [
+    "AWS_SECRET_ACCESS_KEY=\"fake!Cloud@Secret123\"",
+    "AWS_SECRET_ACCESS_KEY=\"[REDACTED]\""
+  ],
+  [
+    "signing_key = 'don\\'t-leak-this!'",
+    "signing_key = '[REDACTED]'"
+  ]
+];
+  for (const [input, expected] of cases) {
+    assert.equal(redactText(input, scanLocalText(input)), expected);
+  }
+});
